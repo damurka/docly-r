@@ -70,6 +70,7 @@ The functions have the same names, and the groups in your `_pkgdown.yml` are use
 - [Group your pages](articles/organise.md): Sort functions and articles so people find them.
 - [Change the look](articles/look.md): Themes, a logo, links and your own colours.
 - [Your own pages](articles/pages.md): A home page like this one.
+- :icon[star] [Showcase](showcase.md): Four packages, each with its own look.
 - [Publish it](articles/publish.md): GitHub Pages, or any web host.
 :::
 

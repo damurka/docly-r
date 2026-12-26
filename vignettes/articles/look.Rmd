@@ -4,6 +4,8 @@ description: "Choose a theme, add your logo and links, or use your own colours a
 output: rmarkdown::html_vignette
 ---
 
+See what others made in the [showcase](https://docly-r.damurka.com/showcase/), with the CSS behind each site.
+
 Start a file for your settings:
 
 ```{r, eval = FALSE}
