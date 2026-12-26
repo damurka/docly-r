@@ -10,7 +10,7 @@
 \usage{
 build_reference(path = ".", ...)
 
-build_articles(path = ".", ...)
+build_articles(path = ".", knit = TRUE, ...)
 
 build_home(path = ".", ...)
 
@@ -20,6 +20,9 @@ build_news(path = ".", ...)
 \item{path}{The folder of the package or project.}
 
 \item{...}{Options for Docly, as in \code{\link[=build_site]{build_site()}}. Use the same ones.}
+
+\item{knit}{Run the code in the vignettes, to show its results? Use \code{FALSE}
+for a faster build that shows only the code.}
 }
 \value{
 The folder with the site, invisibly.

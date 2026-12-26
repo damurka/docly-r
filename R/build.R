@@ -8,6 +8,19 @@
 #' Run `devtools::document()` first when you use roxygen2, because the help
 #' pages are read from `man/`.
 #'
+#' @section Vignettes:
+#' The code in `.Rmd` and `.qmd` vignettes is run with 'knitr', so that the site
+#' shows its results and plots. This happens in a temporary copy of the package,
+#' and each vignette has an R process of its own. In the same session, only the
+#' vignettes that changed are run again.
+#'
+#' * A vignette uses your package as it is in the folder when 'pkgload' is
+#'   installed, and the installed package otherwise.
+#' * When a vignette's code fails, you get a warning, and the site shows the code
+#'   without results.
+#' * A vignette with a knitted `.md` file of your own beside it isn't run: that
+#'   file is used.
+#'
 #' @section Options:
 #' Name an option of Docly in `...`, with `_` in place of `-`. A path is
 #' relative to `path`. These are the most useful:
@@ -28,6 +41,8 @@
 #' @param path The folder of the package or project.
 #' @param preview Open the site in the browser afterwards? This starts
 #'   [preview_site()]. `NA`, the default, does so in an interactive session.
+#' @param knit Run the code in the vignettes, to show its results? Use `FALSE`
+#'   for a faster build that shows only the code.
 #' @param ... Options for Docly. See below.
 #' @return The folder with the site, invisibly.
 #' @seealso [build_reference()] and the others to build one part,
@@ -47,16 +62,16 @@
 #' list.files(site)
 #'
 #' unlink(pkg, recursive = TRUE)
-build_site <- function(path = ".", preview = NA, ...) {
+build_site <- function(path = ".", preview = NA, knit = TRUE, ...) {
   if (!is.logical(preview) || length(preview) != 1) {
     abort("{.arg preview} must be {.code TRUE}, {.code FALSE} or {.code NA}.")
   }
   path <- check_path(path)
-  built <- run_build(path, list(...))
+  built <- run_build(path, list(...), knit)
   report(built)
   cli::cli_alert_success("Wrote {built$pages} page{?s} to {.path {built$out}}")
   if (is.na(preview)) preview <- interactive()
-  if (preview) preview_site(path, ...)
+  if (preview) preview_site(path, knit = knit, ...)
   invisible(built$out)
 }
 
@@ -100,8 +115,8 @@ build_reference <- function(path = ".", ...) {
 
 #' @rdname build_parts
 #' @export
-build_articles <- function(path = ".", ...) {
-  build_part(path, "articles", "No vignettes were found in {.path vignettes}.", list(...))
+build_articles <- function(path = ".", knit = TRUE, ...) {
+  build_part(path, "articles", "No vignettes were found in {.path vignettes}.", list(...), knit)
 }
 
 #' @rdname build_parts
@@ -116,10 +131,24 @@ build_news <- function(path = ".", ...) {
   build_part(path, "changelog", "There is no {.path NEWS.md}.", list(...))
 }
 
-run_build <- function(path, options) {
+run_build <- function(path, options, knit = FALSE) {
+  check_docly()
+  if (check_flag(knit)) options <- with_knitted(path, options, "build")
   result <- run_docly(site_args("build", path, options), path)
   if (result$status != 0) stop_with("Docly couldn't build the site.", failure(result))
-  read_output(result)
+  built <- read_output(result)
+  # Knitting has already said which vignettes have no results, and why.
+  if (knit) built$notes <- without_knit_note(built$notes)
+  built
+}
+
+without_knit_note <- function(notes) notes[!grepl("Docly doesn't run R", notes, fixed = TRUE)]
+
+check_flag <- function(knit) {
+  if (!is.logical(knit) || length(knit) != 1 || is.na(knit)) {
+    abort("{.arg knit} must be {.code TRUE} or {.code FALSE}.")
+  }
+  knit
 }
 
 report <- function(built) {
@@ -132,11 +161,16 @@ report <- function(built) {
 
 # Every page's menu lists the whole site, so all of it is built, elsewhere, and
 # only the asked part is kept.
-build_part <- function(path, part, none, options) {
+build_part <- function(path, part, none, options, knit = FALSE) {
   path <- check_path(path)
   out <- output_folder(path, options)
+  if (check_flag(knit)) {
+    check_docly()
+    options <- with_knitted(path, options, "build")
+  }
   options$out <- withr::local_tempdir("docly-site-")
   built <- run_build(path, options)
+  if (knit) built$notes <- without_knit_note(built$notes)
 
   page <- find_page(options$out, part)
   if (is.null(page)) abort(none)
@@ -180,6 +214,5 @@ output_folder <- function(path, options) {
     if (length(found)) out <- found[[2]]
   }
   if (is.null(out)) out <- "dist"
-  out <- path.expand(out)
-  if (grepl("^([/\\\\]|[A-Za-z]:)", out)) out else file.path(path, out)
+  absolute_path(out, path)
 }

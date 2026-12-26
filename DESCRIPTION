@@ -20,12 +20,15 @@ Depends:
 Imports:
     cli (>= 3.4.0),
     processx,
+    ps,
+    stats,
     tools,
     utils,
     withr
 Suggests:
     knitr,
     pkgdown,
+    pkgload,
     rmarkdown,
     testthat (>= 3.0.0)
 VignetteBuilder:

@@ -1,7 +1,8 @@
 #' Find problems in a site
 #'
 #' Checks the files a site is made from, and builds the site in a temporary
-#' folder to follow its links. Your files aren't changed.
+#' folder to follow its links. Your files aren't changed, and the code in your
+#' vignettes isn't run.
 #'
 #' @section What is checked:
 #' * `"pkgdown"`: `_pkgdown.yml` can be read, and names help pages and vignettes
@@ -129,8 +130,8 @@ check_built_site <- function(path, options) {
     return(problems("site", NA_character_, problem = one_line(failure(result))))
   }
   built <- read_output(result)
-  # True of most packages, and nothing is wrong with them.
-  notes <- built$notes[!grepl("Docly doesn't run R", built$notes, fixed = TRUE)]
+  # The vignettes aren't knitted here, so this is no problem.
+  notes <- without_knit_note(built$notes)
   rbind(site_problems(notes), link_problems(built$links))
 }
 

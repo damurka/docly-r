@@ -4,6 +4,10 @@
 #' when you save a file it is made from. The preview runs in the background, so
 #' you can go on using R.
 #'
+#' A vignette is knitted again when you save it, and all of them when you save the
+#' package's code. The page then reloads by itself. If the code fails, the page
+#' shows the error.
+#'
 #' The preview stops when you close R, when you start another one for the same
 #' folder, or with `stop_preview()`.
 #'
@@ -21,7 +25,7 @@
 #' # When you are done
 #' site$kill()
 #' }
-preview_site <- function(path = ".", port = NULL, ...) {
+preview_site <- function(path = ".", port = NULL, knit = TRUE, ...) {
   path <- check_path(path)
   options <- list(...)
   if (!is.null(port)) {
@@ -32,6 +36,7 @@ preview_site <- function(path = ".", port = NULL, ...) {
   }
   binary <- check_docly()
   stop_previews(path)
+  if (check_flag(knit)) options <- with_knitted(path, options, "preview")
 
   # A file, because a full pipe that nobody reads would stop the server.
   log <- tempfile("docly-preview-", fileext = ".log")
@@ -41,7 +46,7 @@ preview_site <- function(path = ".", port = NULL, ...) {
   ))
   url <- wait_for_url(process, log)
   # Kept here too: processx stops a process that nothing refers to.
-  previews[[path]] <- process
+  previews[[path]] <- list(server = process, watcher = watch_package(path, list(...), options, process))
 
   for (note in preview_notes(log)) cli::cli_alert_warning("{note}")
   cli::cli_alert_success("Preview at {.url {url}}")
@@ -62,17 +67,27 @@ stop_preview <- function() {
   invisible(count)
 }
 
+# Keeps the knitted copy up to date, when there is one.
+watch_package <- function(path, given, options, server) {
+  if (identical(given$r_package, options$r_package)) return(NULL)
+  package <- if (is.null(given$r_package)) path else absolute_path(given$r_package, path)
+  start_watcher(
+    normalizePath(package, winslash = "/"), dirname(options$r_package),
+    output_folder(path, given), server
+  )
+}
+
 previews <- new.env(parent = emptyenv())
 
 stop_previews <- function(paths = ls(previews, all.names = TRUE)) {
   count <- 0L
   for (path in paths) {
-    process <- previews[[path]]
-    if (is.null(process)) next
-    if (process$is_alive()) {
+    preview <- previews[[path]]
+    if (is.null(preview)) next
+    if (preview$server$is_alive()) count <- count + 1L
+    for (process in preview[lengths(preview) > 0]) {
       process$kill_tree()
       process$wait(5000)
-      count <- count + 1L
     }
     rm(list = path, envir = previews)
   }

@@ -4,13 +4,16 @@
 \alias{build_site}
 \title{Build a documentation site}
 \usage{
-build_site(path = ".", preview = NA, ...)
+build_site(path = ".", preview = NA, knit = TRUE, ...)
 }
 \arguments{
 \item{path}{The folder of the package or project.}
 
 \item{preview}{Open the site in the browser afterwards? This starts
 \code{\link[=preview_site]{preview_site()}}. \code{NA}, the default, does so in an interactive session.}
+
+\item{knit}{Run the code in the vignettes, to show its results? Use \code{FALSE}
+for a faster build that shows only the code.}
 
 \item{...}{Options for Docly. See below.}
 }
@@ -27,6 +30,22 @@ articles and \code{NEWS.md} the changelog. The groups and order in
 Run \code{devtools::document()} first when you use roxygen2, because the help
 pages are read from \verb{man/}.
 }
+\section{Vignettes}{
+
+The code in \code{.Rmd} and \code{.qmd} vignettes is run with 'knitr', so that the site
+shows its results and plots. This happens in a temporary copy of the package,
+and each vignette has an R process of its own. In the same session, only the
+vignettes that changed are run again.
+\itemize{
+\item A vignette uses your package as it is in the folder when 'pkgload' is
+installed, and the installed package otherwise.
+\item When a vignette's code fails, you get a warning, and the site shows the code
+without results.
+\item A vignette with a knitted \code{.md} file of your own beside it isn't run: that
+file is used.
+}
+}
+
 \section{Options}{
 
 Name an option of Docly in \code{...}, with \verb{_} in place of \code{-}. A path is

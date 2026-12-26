@@ -5,7 +5,7 @@
 \alias{stop_preview}
 \title{Preview a site while you write}
 \usage{
-preview_site(path = ".", port = NULL, ...)
+preview_site(path = ".", port = NULL, knit = TRUE, ...)
 
 stop_preview()
 }
@@ -13,6 +13,9 @@ stop_preview()
 \item{path}{The folder of the package or project.}
 
 \item{port}{The port to use. The default is 3000, or the next free one.}
+
+\item{knit}{Run the code in the vignettes, to show its results? Use \code{FALSE}
+for a faster build that shows only the code.}
 
 \item{...}{Options for Docly, as in \code{\link[=build_site]{build_site()}}.}
 }
@@ -27,6 +30,10 @@ when you save a file it is made from. The preview runs in the background, so
 you can go on using R.
 }
 \details{
+A vignette is knitted again when you save it, and all of them when you save the
+package's code. The page then reloads by itself. If the code fails, the page
+shows the error.
+
 The preview stops when you close R, when you start another one for the same
 folder, or with \code{stop_preview()}.
 }

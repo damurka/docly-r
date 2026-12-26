@@ -131,23 +131,34 @@ build_site(
 )
 ```
 
-## Show results in vignettes
+## Results and plots in vignettes
 
-docly doesn't run the code in your vignettes, so they show the code without its
-results. To show those too, knit the vignette to Markdown first:
+`build_site()` runs the code in your vignettes, so the site shows its results
+and plots. It works in a temporary copy, so your package's folder stays as it is.
+
+For a faster build that shows only the code:
+
+```{r}
+build_site(knit = FALSE)
+```
+
+An interactive table or map becomes a still picture.
+
+If a vignette can't be run, you get a warning with the error, and the site shows
+its code. To use results you made yourself, for example for a vignette that
+needs a password, knit it and keep the `.md` file beside it:
 
 ```{r}
 withr::with_dir("vignettes", knitr::knit("getting-started.Rmd"))
 ```
-
-docly then uses `getting-started.md` and its plots.
 
 ## Coming from pkgdown
 
 | | pkgdown | docly |
 |---|---|---|
 | Folder of the site | `docs` | `dist` |
-| Runs examples and vignettes | Yes | No |
+| Runs vignettes | Yes | Yes |
+| Runs examples | Yes | No |
 | Look | `template` in `_pkgdown.yml` | `docly/docly.config.json` |
 | Can add an OpenAPI document | No | Yes |
 

@@ -18,6 +18,12 @@ check_path <- function(path) {
   normalizePath(path, winslash = "/")
 }
 
+# `file` as it is seen from the folder `from`.
+absolute_path <- function(file, from) {
+  file <- path.expand(file)
+  if (grepl("^([/\\\\]|[A-Za-z]:)", file)) file else file.path(from, file)
+}
+
 is_r_package <- function(path) file.exists(file.path(path, "DESCRIPTION"))
 
 config_names <- c("docly.config.json", "docly.config.mjs", "docly.config.js")
