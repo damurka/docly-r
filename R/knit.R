@@ -57,7 +57,10 @@ package_files <- function(package, skip = NULL) {
     files <- list.files(file.path(package, folder), recursive = TRUE, all.files = TRUE)
     if (length(files)) file.path(folder, files)
   })
-  files <- c(top[!folders], unlist(inside))
+  # The contributing guide and the code of conduct are often in here.
+  hidden <- list.files(file.path(package, ".github"), "\\.md$", ignore.case = TRUE)
+  if (length(hidden)) hidden <- file.path(".github", hidden)
+  files <- c(top[!folders], unlist(inside), hidden)
   info <- file.info(file.path(package, files), extra_cols = FALSE)
   stats::setNames(paste(as.numeric(info$mtime), info$size), files)
 }

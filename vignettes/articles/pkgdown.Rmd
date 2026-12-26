@@ -18,6 +18,7 @@ Your Docly site is in `dist`. Your pkgdown site stays in `docs`.
 - `reference` and `articles` in `_pkgdown.yml`, which Docly reads
 - `vignettes/articles`, for articles that aren't in the package
 - Your README, NEWS, vignettes and help pages
+- The pages for authors, citation, license, contributing and code of conduct, now under **About**
 
 ## What is different
 

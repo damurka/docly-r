@@ -2,7 +2,8 @@
 #'
 #' Makes the whole site as files that any web host can serve. In an R package,
 #' the README becomes the home page, `man/` the reference, `vignettes/` the
-#' articles and `NEWS.md` the changelog. The look, the links and the groups of
+#' articles and `NEWS.md` the changelog. The authors, citation and license get
+#' pages too. The look, the links and the groups of
 #' functions come from `_docly.yml`, which [init_site()] makes. The groups in
 #' `_pkgdown.yml` are used when `_docly.yml` has none.
 #'

@@ -29,6 +29,11 @@ test_that("what isn't part of the package isn't copied", {
   expect_false(any(grepl("node_modules|dist|site", files)))
 })
 
+test_that("guides in .github are copied, and nothing else from there", {
+  path <- local_package(list(".github/CONTRIBUTING.md" = "Hello", ".github/workflows/check.yml" = "on: push"))
+  expect_equal(grep("github", names(package_files(path)), value = TRUE), ".github/CONTRIBUTING.md")
+})
+
 test_that("only what changed is knitted again, and the package isn't touched", {
   skip_if_not_installed("knitr")
   path <- local_package(list(
@@ -110,16 +115,16 @@ test_that("the site shows results and plots", {
     "vignettes/bad.Rmd" = vignette("Bad", chunk("stop('oh no')"))
   ))
   suppressMessages(expect_message(out <- build_site(path, preview = FALSE), "oh no"))
-  expect_match(read_page(out, "articles/start"), "42")
+  expect_match(read_page(out, "articles/start"), "[1] 42", fixed = TRUE)
   # Chunks without a name have the same number in both.
   expect_true(all(file.exists(file.path(out, "vignettes/figure", c("start", "other"), "unnamed-chunk-1-1.png")) == c(FALSE, TRUE)))
   expect_true(file.exists(file.path(out, "vignettes/figure/start/unnamed-chunk-2-1.png")))
   expect_match(read_page(out, "articles/bad"), "oh no")
 
   suppressMessages(out <- build_site(path, preview = FALSE, knit = FALSE, out = "plain"))
-  expect_no_match(read_page(out, "articles/start"), "\\b42\\b")
+  expect_no_match(read_page(out, "articles/start"), "[1] 42", fixed = TRUE)
   suppressMessages(out <- build_articles(path, out = "part"))
-  expect_match(read_page(out, "articles/start"), "42")
+  expect_match(read_page(out, "articles/start"), "[1] 42", fixed = TRUE)
   expect_error(build_site(path, knit = NA), "knit")
 })
 

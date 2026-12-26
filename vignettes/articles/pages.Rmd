@@ -45,9 +45,28 @@ This site's home page is made this way. See [its file](https://github.com/damurk
 
 Any other `.md` file in the folder becomes a new page. For example, `docly/guides/faq.md` is at `/faq`.
 
+## Authors, citation and license
+
+Docly makes an **About** section from files you already have:
+
+| Page | Made from |
+|---|---|
+| Overview | `DESCRIPTION`: version, license, maintainer and links |
+| Authors | `Authors@R` in `DESCRIPTION`, and `inst/AUTHORS` |
+| Citation | `inst/CITATION`, or else `DESCRIPTION` |
+| License | `LICENSE.md` or `LICENSE` |
+| Contributing | `CONTRIBUTING.md` |
+| Code of conduct | `CODE_OF_CONDUCT.md` |
+| Getting help | `SUPPORT.md` |
+| Security | `SECURITY.md` |
+
+The last four can also be in the `.github` folder. A page you have no file for is left out, and email addresses aren't shown.
+
+See [this package's own](https://docly-r.damurka.com/about/).
+
 ## Replace a page Docly made
 
-Give your file the same path. `docly/guides/reference/index.md` replaces the first page of the reference.
+Give your file the same path. `docly/guides/reference/index.md` replaces the first page of the reference, and `docly/guides/about/authors.md` the authors.
 
 ## Blocks you can use
 

@@ -12,6 +12,26 @@ test_that("a whole site is built", {
   ) %in% pages))
 })
 
+test_that("the site says who wrote the package and how to cite it", {
+  skip_if_no_yml()
+  path <- local_package(list(
+    "DESCRIPTION" = c(
+      "Package: mypackage", "Title: An Example", "Version: 0.1.0",
+      "Authors@R: person(\"Ann\", \"Lee\", role = c(\"aut\", \"cre\"))",
+      "License: MIT + file LICENSE", "BugReports: https://github.com/me/mypackage/issues"
+    ),
+    "LICENSE" = c("YEAR: 2025", "COPYRIGHT HOLDER: Ann Lee"),
+    ".github/CODE_OF_CONDUCT.md" = c("# Code of conduct", "", "Be kind.")
+  ))
+  out <- suppressMessages(build_site(path, preview = FALSE))
+  page <- function(name) paste(readLines(file.path(out, "about", name, "index.html"), warn = FALSE), collapse = "\n")
+  expect_match(page("authors"), "Ann Lee")
+  expect_match(page("citation"), "@Manual", fixed = TRUE)
+  expect_match(page("license"), "Permission is hereby granted")
+  expect_match(page("code-of-conduct"), "Be kind")
+  expect_match(page("license"), "https://github.com/me/mypackage/issues", fixed = TRUE)
+})
+
 test_that("options and the options file are used", {
   skip_if_not(docly_is_installed())
   path <- local_package()
