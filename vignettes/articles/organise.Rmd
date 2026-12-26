@@ -1,0 +1,78 @@
+---
+title: "Group and order your pages"
+description: "Sort your functions and articles into groups that readers understand."
+output: rmarkdown::html_vignette
+---
+
+Without any settings, your functions are in one list. With more than about ten, groups help readers find the right one.
+
+## Group your functions
+
+Add a `_pkgdown.yml` file to your package. If you already have one, docly reads it.
+
+```yaml
+reference:
+  - title: Get data
+    desc: Download data from the server.
+    contents:
+      - get_data
+      - starts_with("read_")
+  - title: Draw
+    contents:
+      - starts_with("plot_")
+      - -plot_old
+```
+
+Each group gets a heading in the sidebar and on the Reference page. This site's [reference](https://docly-r.damurka.com/reference/) is made this way.
+
+- **Order:** pages are in the order you list them.
+- **Leave one out:** put `-` before it, like `-plot_old`.
+- **Forgot one?** Help pages in no group are listed under "Other".
+
+## Pick several at once
+
+| Helper | Picks |
+|---|---|
+| `starts_with("plot_")` | Names that begin with `plot_` |
+| `ends_with("_data")` | Names that end with `_data` |
+| `contains("map")` | Names with `map` in them |
+| `matches("^get_.*s$")` | Names that match a regular expression |
+| `has_concept("maps")` | Pages with `@family maps` or `@concept maps` |
+| `has_keyword("datasets")` | Pages with `@keywords datasets` |
+| `everything()` | All public pages |
+
+## Hide a page
+
+Give it `@keywords internal` in roxygen2. Or list it under the title `internal`:
+
+```yaml
+reference:
+  - title: internal
+    contents:
+      - old_function
+```
+
+## Group your articles
+
+```yaml
+articles:
+  - title: Start here
+    contents:
+      - getting-started
+  - title: Go further
+    contents:
+      - large-data
+      - your-own-model
+```
+
+Use the file's name without `.Rmd`. A vignette with the same name as your package always comes first.
+
+## Articles that aren't in your package
+
+A long article can make a package too large for CRAN. Put it in `vignettes/articles`, and add this line to `.Rbuildignore`:
+
+```text
+^vignettes/articles$
+```
+
+It's on your site, but not in the package that people install. The article you are reading is one of these.

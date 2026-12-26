@@ -1,0 +1,43 @@
+---
+title: "Document a web API"
+description: "Make a site for an API from its OpenAPI document, with or without an R package."
+output: rmarkdown::html_vignette
+---
+
+docly also makes a reference for a web API, from its [OpenAPI document](https://www.openapis.org/). Readers can try requests on the page. You don't need a package for this.
+
+See [a finished example](https://docly.damurka.com/example/).
+
+## Only the API
+
+```{r, eval = FALSE}
+build_site("path/to/folder", spec = "openapi.json")
+```
+
+`openapi.yaml` works too. To keep your settings in a file, run `init_site("path/to/folder")`. It finds the document by itself.
+
+## With guides
+
+Add a folder of Markdown pages:
+
+```{r, eval = FALSE}
+build_site("path/to/folder", spec = "openapi.json", guides = "guides")
+```
+
+## Together with an R package
+
+For a package that calls an API, put both on one site. In `docly/docly.config.json`:
+
+```json
+{
+  "rPackage": "..",
+  "spec": "openapi.json"
+}
+```
+
+The help pages, articles and API share one menu and one search.
+
+## More
+
+- [Code samples in eight languages](https://docly.damurka.com/api/code-samples/)
+- [Try requests on the page](https://docly.damurka.com/api/try-it/)

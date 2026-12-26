@@ -59,7 +59,18 @@ can go on using R. When you are done:
 stop_preview()
 ```
 
-## Group the reference
+## Results and plots
+
+`build_site()` runs the code in your vignettes, so readers see its results and
+plots. For a faster build that shows only the code:
+
+```{r}
+build_site(knit = FALSE)
+```
+
+[See a vignette with its results](https://docly-r.damurka.com/articles/results/).
+
+## Group your functions
 
 Add a `_pkgdown.yml` file to your package:
 
@@ -70,15 +81,9 @@ reference:
     contents:
       - get_data
       - starts_with("read_")
-
-articles:
-  - title: Guides
-    contents:
-      - getting-started
 ```
 
-Help pages in no group are listed under "Other". docly doesn't use pkgdown's
-`template` and `navbar` settings.
+[More about groups](https://docly-r.damurka.com/articles/organise/).
 
 ## Change how it looks
 
@@ -91,12 +96,11 @@ This creates `docly/docly.config.json`. For example, for a green theme:
 ```json
 {
   "rPackage": "..",
-  "headerLinks": [{ "text": "GitHub", "url": "https://github.com/me/mypackage", "icon": "github" }],
   "themePreset": "forest"
 }
 ```
 
-See [every setting](https://docly.damurka.com/configure/options/).
+[Themes, logo and links](https://docly-r.damurka.com/articles/look/).
 
 ## Find problems
 
@@ -104,73 +108,17 @@ See [every setting](https://docly.damurka.com/configure/options/).
 check_site()
 ```
 
-You get a data frame with a row for each problem: a wrong name in
-`_pkgdown.yml`, a mistake in an `.Rd` file, or a link that leads nowhere.
-
-## Build one part
-
-| Function | Pages |
-|---|---|
-| `build_reference()` | Help pages |
-| `build_articles()` | Vignettes |
-| `build_home()` | Home page |
-| `build_news()` | Changelog |
-
-The other pages stay as they are, so run `build_site()` before you publish.
+You get a data frame with a row for each problem, such as a link that leads
+nowhere.
 
 ## Publish
 
-`dist` is a folder of ordinary files, so any web host can serve it. If the
-address has a folder in it, as on GitHub Pages, name it in `base`:
+`dist` is a folder of ordinary files, so any web host can serve it.
+[How to use GitHub Pages](https://docly-r.damurka.com/articles/publish/).
 
-```{r}
-build_site(
-  base = "/mypackage",
-  site_url = "https://me.github.io",
-  preview = FALSE
-)
-```
+## Next
 
-## Results and plots in vignettes
-
-`build_site()` runs the code in your vignettes, so the site shows its results
-and plots. It works in a temporary copy, so your package's folder stays as it is.
-
-For a faster build that shows only the code:
-
-```{r}
-build_site(knit = FALSE)
-```
-
-An interactive table or map becomes a still picture.
-
-If a vignette can't be run, you get a warning with the error, and the site shows
-its code. To use results you made yourself, for example for a vignette that
-needs a password, knit it and keep the `.md` file beside it:
-
-```{r}
-withr::with_dir("vignettes", knitr::knit("getting-started.Rmd"))
-```
-
-## Coming from pkgdown
-
-| | pkgdown | docly |
-|---|---|---|
-| Folder of the site | `docs` | `dist` |
-| Runs vignettes | Yes | Yes |
-| Runs examples | Yes | No |
-| Look | `template` in `_pkgdown.yml` | `docly/docly.config.json` |
-| Can add an OpenAPI document | No | Yes |
-
-pkgdown has functions with the same names. If you load both packages, write
-`docly::build_site()`.
-
-## An API, or only Markdown
-
-You don't need a package. For an OpenAPI document:
-
-```{r}
-build_site("path/to/folder", spec = "openapi.json")
-```
-
-To add a folder of Markdown pages, also give `guides = "guides"`.
+* [Move from pkgdown](https://docly-r.damurka.com/articles/pkgdown/)
+* [Make your own home page](https://docly-r.damurka.com/articles/pages/)
+* [Document a web API](https://docly-r.damurka.com/articles/api/)
+* [When something goes wrong](https://docly-r.damurka.com/articles/problems/)

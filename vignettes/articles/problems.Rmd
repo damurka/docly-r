@@ -1,0 +1,61 @@
+---
+title: "When something goes wrong"
+description: "Answers to the problems people meet most."
+output: rmarkdown::html_vignette
+---
+
+Start with `check_site()`. It finds most problems and says which file they are in.
+
+## Docly isn't installed
+
+The R package and the program that makes the sites are separate. Install the program once:
+
+```{r, eval = FALSE}
+install_docly()
+```
+
+## The download is blocked
+
+Some networks don't allow downloads from GitHub. Use one of these:
+
+- **With Node.js:** run `npm install -g @damurka/docly` in a terminal. docly finds it by itself.
+- **With a file someone gives you:** say where the program is.
+
+```{r, eval = FALSE}
+Sys.setenv(DOCLY_PATH = "C:/tools/docly.exe")
+```
+
+To keep that setting, put `DOCLY_PATH=C:/tools/docly.exe` in your `.Renviron` file.
+
+## A function isn't on the site
+
+- Run `devtools::document()`. docly reads the help pages in `man/`, not your R files.
+- Look for `@keywords internal` in its comments. Those pages are left out.
+- Look for it under "Other", if you use groups.
+
+## A vignette shows no results
+
+- Look for a warning in the console. It has the error from the vignette.
+- Install knitr, if you don't have it.
+- Look for a `.md` file beside the vignette. docly uses that file and doesn't run the vignette.
+
+## The wrong `build_site()` runs
+
+pkgdown has a function with the same name. Write `docly::build_site()`.
+
+## The published site has no styles
+
+The site is probably in a folder of its address, as in `me.github.io/mypackage`. Build it with that folder:
+
+```{r, eval = FALSE}
+build_site(base = "/mypackage")
+```
+
+## Still stuck?
+
+[Report it on GitHub](https://github.com/damurka/docly-r/issues) with what you ran, what you saw, and these:
+
+```{r, eval = FALSE}
+packageVersion("docly")
+docly_version()
+```

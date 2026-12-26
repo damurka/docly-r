@@ -1,0 +1,66 @@
+---
+title: "Preview and check your site"
+description: "See your site change as you write, and find problems before your readers do."
+output: rmarkdown::html_vignette
+---
+
+## See changes as you write
+
+```{r, eval = FALSE}
+preview_site()
+```
+
+Your site opens in the browser. The preview runs in the background, so you can go on using R.
+
+| When you save | The preview |
+|---|---|
+| A vignette | Runs it again, and reloads the page |
+| Your package's R code or data | Runs every vignette again |
+| README or NEWS | Reloads the page |
+| roxygen2 comments | Changes after `devtools::document()` |
+
+If a vignette's code fails, its page shows the error. Correct it and save.
+
+When you are done:
+
+```{r, eval = FALSE}
+stop_preview()
+```
+
+## Find problems
+
+```{r, eval = FALSE}
+check_site()
+```
+
+You get a data frame with a row for each problem:
+
+| `type` | What is wrong |
+|---|---|
+| `pkgdown` | `_pkgdown.yml` can't be read, or names a page that doesn't exist |
+| `rd` | A mistake in an `.Rd` file |
+| `link` | A link that leads nowhere |
+| `site` | Something else, such as a missing image |
+
+No rows means no problems.
+
+## Stop a build that has broken links
+
+For a workflow, `strict` makes the build fail when a link leads nowhere:
+
+```{r, eval = FALSE}
+build_site(strict = TRUE, preview = FALSE)
+```
+
+## Build one part
+
+On a large package, build only what you are working on:
+
+| Function | Pages |
+|---|---|
+| `build_reference()` | Help pages |
+| `build_articles()` | Vignettes |
+| `build_home()` | Home page |
+| `build_news()` | Changelog |
+
+The other pages stay as they are, so run `build_site()` before you publish.

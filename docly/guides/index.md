@@ -49,7 +49,7 @@ The functions have the same names, and your `_pkgdown.yml` is read.
 | Find broken links and other problems | `check_site()` |
 | Choose a theme and other settings | `init_site()` |
 
-[What's different from pkgdown](articles/docly.md#coming-from-pkgdown)
+[Move from pkgdown](articles/pkgdown.md)
 
 ## What you get
 
@@ -60,6 +60,17 @@ The functions have the same names, and your `_pkgdown.yml` is read.
 - :icon[palette] **Yours to style** Seven themes in light and dark, or your own fonts and colours.
 - :icon[sparkle] **Ready for AI tools** Every page is also Markdown, listed in `llms.txt`.
 - :icon[heart] **Free** At work too. There's no account, and you host the site yourself.
+:::
+
+## Go further
+
+:::cards
+- [Results and plots](articles/results.md): See a vignette that ran, with its plot and table.
+- [Preview and check](articles/preview.md): Watch your site change, and find broken links.
+- [Group your pages](articles/organise.md): Sort functions and articles so people find them.
+- [Change the look](articles/look.md): Themes, a logo, links and your own colours.
+- [Your own pages](articles/pages.md): A home page like this one.
+- [Publish it](articles/publish.md): GitHub Pages, or any web host.
 :::
 
 :::tip

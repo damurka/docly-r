@@ -1,0 +1,88 @@
+---
+title: "Your home page and other pages"
+description: "Replace the home page, and add pages that are not vignettes."
+output: rmarkdown::html_vignette
+---
+
+Your README is the home page, and that's enough for many packages. For more, write your own pages in Markdown.
+
+## Make your own home page
+
+:::steps
+### Name a folder for your pages
+
+In `docly/docly.config.json`, which `init_site()` makes:
+
+```json
+{
+  "rPackage": "..",
+  "guides": "guides"
+}
+```
+
+### Write the page
+
+Save this as `docly/guides/index.md`:
+
+```markdown
+---
+title: My package
+---
+
+:::hero Maps from **any data**
+Draw a map with one line of R.
+
+:::buttons
+- [Get started](articles/mypackage.md)
+- [See the functions](reference/index.md)
+:::
+:::
+```
+
+It replaces the README on your site. The README on GitHub stays as it is.
+:::
+
+This site's home page is made this way. See [its file](https://github.com/damurka/docly-r/blob/main/docly/guides/index.md).
+
+## Add a page
+
+Any other `.md` file in the folder becomes a new page. For example, `docly/guides/faq.md` is at `/faq`.
+
+## Replace a page docly made
+
+Give your file the same path. `docly/guides/reference/index.md` replaces the first page of the reference.
+
+## Blocks you can use
+
+These work in your pages, your README and your vignettes:
+
+:::tabs
+@tab Note
+:::tip
+Save time with a tip like this one.
+:::
+@tab Steps
+:::steps
+### Load the package
+### Draw a map
+:::
+@tab Facts
+:::facts
+- :icon[search] **Easy to find** Icons and short text, side by side.
+- :icon[heart] **Easy to read** Good for a home page.
+:::
+:::
+
+For a tip, write:
+
+```markdown
+:::tip
+Save time with a tip like this one.
+:::
+```
+
+[See every block](https://docly.damurka.com/writing/markdown/)
+
+:::note
+In a vignette that is also on CRAN, use ordinary Markdown. CRAN shows these blocks as plain text.
+:::

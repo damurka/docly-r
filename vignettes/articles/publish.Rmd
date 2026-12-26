@@ -1,0 +1,96 @@
+---
+title: "Publish your site"
+description: "Put your site on GitHub Pages, or on any web host."
+output: rmarkdown::html_vignette
+---
+
+`build_site()` makes a folder of ordinary files, so any web host can serve it.
+
+## On GitHub Pages
+
+The site is built again each time you push.
+
+:::steps
+### Turn on Pages
+
+In your repository, open **Settings → Pages**, and set **Source** to **GitHub Actions**.
+
+### Add a workflow
+
+Save this as `.github/workflows/docs.yml`:
+
+```yaml
+name: Documentation
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      GITHUB_PAT: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: github::damurka/docly-r, local::.
+      - run: |
+          docly::install_docly()
+          docly::build_site(base = "/mypackage", out = "_site", preview = FALSE)
+        shell: Rscript {0}
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5
+```
+
+### Change two things
+
+- `main`: your default branch
+- `/mypackage`: your repository's name
+
+### Push
+
+Your site is at `https://<owner>.github.io/mypackage/`.
+:::
+
+## With your own domain
+
+Leave out `base`, and name the domain in `docly/docly.config.json`:
+
+```json
+{
+  "rPackage": "..",
+  "siteUrl": "https://mypackage.example.com"
+}
+```
+
+Search engines then get the right addresses, and a sitemap. Set the domain itself in **Settings → Pages**.
+
+## On another host
+
+```{r, eval = FALSE}
+build_site(preview = FALSE)
+```
+
+Upload the `dist` folder. If the site is in a folder of a larger one, say which:
+
+```{r, eval = FALSE}
+build_site(base = "/docs/mypackage", preview = FALSE)
+```
+
+## Link to it from your package
+
+Add the address to `URL` in `DESCRIPTION`, so people find it on CRAN and in the help pages.

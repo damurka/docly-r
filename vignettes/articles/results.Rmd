@@ -1,0 +1,65 @@
+---
+title: "Results and plots"
+description: "Your vignettes run when the site is built, so readers see what the code does."
+output: rmarkdown::html_vignette
+---
+
+Write a vignette as you always do. docly runs its code when it builds the site, and shows what comes out.
+
+This page is a vignette too. Everything below comes from running it.
+
+## Results
+
+```{r}
+fuel <- aggregate(mpg ~ cyl, data = mtcars, FUN = mean)
+fuel
+```
+
+## Plots
+
+```{r fuel, fig.cap = "Heavier cars go less far on a gallon", fig.width = 7, fig.height = 4.5}
+plot(
+  mpg ~ wt, data = mtcars, pch = 19, col = "#1f3fd6",
+  xlab = "Weight (1000 lb)", ylab = "Miles per gallon"
+)
+abline(lm(mpg ~ wt, data = mtcars), col = "#d9480f", lwd = 2)
+```
+
+## Tables
+
+```{r}
+knitr::kable(head(mtcars[, 1:5], 4))
+```
+
+## Values in your text
+
+The average car in this data goes `r round(mean(mtcars$mpg), 1)` miles on a gallon. R worked out that number.
+
+## What happens when you build
+
+- **Your package's folder stays as it is.** The vignettes run in a temporary copy.
+- **Your newest code is used** when pkgload is installed, which comes with devtools. Otherwise, vignettes use the installed version of your package.
+- **Only what changed runs again** in the same R session.
+
+## Skip it for a faster build
+
+```{r, eval = FALSE}
+build_site(knit = FALSE)
+```
+
+The site then shows only the code.
+
+## When a vignette can't run
+
+You get a warning with the error, and the site shows the vignette's code without results.
+
+Does it need a password or a server? Knit it yourself, and keep the `.md` file beside it. docly uses that file and doesn't run the vignette:
+
+```{r, eval = FALSE}
+withr::with_dir("vignettes", knitr::knit("getting-started.Rmd"))
+```
+
+## Good to know
+
+- An interactive table or map becomes a still picture.
+- Examples in help pages don't run. The site shows their code.

@@ -1,0 +1,80 @@
+---
+title: "Change how your site looks"
+description: "Choose a theme, add your logo and links, or use your own colours and fonts."
+output: rmarkdown::html_vignette
+---
+
+Start a file for your settings:
+
+```{r, eval = FALSE}
+init_site()
+```
+
+This makes `docly/docly.config.json`, and keeps it out of your built package. With `preview_site()` running, you see each change when you save.
+
+## Choose a theme
+
+```json
+{
+  "rPackage": "..",
+  "themePreset": "forest"
+}
+```
+
+:::tabs
+@tab forest
+![The forest theme: soft greens](/images/theme-forest-light.png#light)
+![The forest theme: soft greens](/images/theme-forest-dark.png#dark)
+@tab ocean
+![The ocean theme: cool blues](/images/theme-ocean-light.png#light)
+![The ocean theme: cool blues](/images/theme-ocean-dark.png#dark)
+@tab sunset
+![The sunset theme: warm oranges](/images/theme-sunset-light.png#light)
+![The sunset theme: warm oranges](/images/theme-sunset-dark.png#dark)
+@tab mono
+![The mono theme: black and white](/images/theme-mono-light.png#light)
+![The mono theme: black and white](/images/theme-mono-dark.png#dark)
+:::
+
+The others are `default`, `purple` and `solarized`. Every theme has a light and a dark version.
+
+To change only the main colour, add `"accentColor": "#0f766e"`.
+
+## Add your logo and links
+
+Put your logo in `docly/public`, then:
+
+```json
+{
+  "rPackage": "..",
+  "publicDir": "public",
+  "logoUrl": "/logo.svg",
+  "headerLinks": [
+    { "text": "GitHub", "url": "https://github.com/me/mypackage", "icon": "github" }
+  ],
+  "helpLinks": [
+    { "text": "Report a problem", "url": "https://github.com/me/mypackage/issues" }
+  ]
+}
+```
+
+Header links are at the top right. Help links are in the Help menu, and at the bottom of each page.
+
+## Use your own colours
+
+Add `"customCss": "theme.css"` to the settings, and make the file `docly/theme.css`:
+
+```css
+:root {
+  --accent: #1f3fd6;
+  --bg: #ffffff;
+  --text: #10162f;
+}
+```
+
+Three colours are enough. Docly works out the rest from them, and the dark theme too. This site is made this way. See [its theme file](https://github.com/damurka/docly-r/blob/main/docly/theme.css).
+
+## More settings
+
+- [Themes, fonts and styles](https://docly.damurka.com/configure/themes/)
+- [Every setting](https://docly.damurka.com/configure/options/)

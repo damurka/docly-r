@@ -13,3 +13,16 @@ reference:
       - install_docly
       - docly_version
       - docly_is_installed
+
+articles:
+  - title: Guides
+    contents:
+      - articles/results
+      - articles/preview
+      - articles/organise
+      - articles/look
+      - articles/pages
+      - articles/publish
+      - articles/pkgdown
+      - articles/api
+      - articles/problems
