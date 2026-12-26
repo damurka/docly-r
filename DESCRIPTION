@@ -13,7 +13,7 @@ Description: Turns the help pages, vignettes, README and NEWS of an R package
     which is downloaded only when asked for, and needs neither 'Node.js' nor
     'npm'.
 License: MIT + file LICENSE
-URL: https://docly.damurka.com, https://github.com/damurka/docly-r
+URL: https://docly-r.damurka.com, https://github.com/damurka/docly-r
 BugReports: https://github.com/damurka/docly-r/issues
 Depends:
     R (>= 4.0.0)

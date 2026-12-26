@@ -1,0 +1,67 @@
+---
+title: Documentation websites for R packages
+sidebar_label: docly for R
+description: docly is a free R package that turns your help pages, vignettes, README and NEWS into a documentation website.
+---
+
+:::hero A website from the package you **already have**
+docly turns your help pages, vignettes, README and NEWS into a fast, searchable site. You don't leave R.
+
+:::buttons
+- [Get started](articles/docly.md)
+- [See the functions](reference/index.md)
+:::
+
+![An R help page on a site made with docly, with its usage and arguments](/images/r-help-light.webp#light)
+![An R help page on a site made with docly, with its usage and arguments](/images/r-help-dark.webp#dark)
+:::
+
+## Start in a minute
+
+:::steps
+### Install it
+```r
+# install.packages("pak")
+pak::pak("damurka/docly-r")
+
+# The program that makes the sites. You do this once.
+docly::install_docly()
+```
+
+### Build your site
+In your package's folder:
+
+```r
+docly::build_site()
+```
+
+The site opens in your browser, and its files are in the `dist` folder.
+:::
+
+## If you know pkgdown, you know docly
+
+The functions have the same names, and your `_pkgdown.yml` is read.
+
+| To do this | Use |
+|---|---|
+| Build the whole site | `build_site()` |
+| See it change while you write | `preview_site()` |
+| Find broken links and other problems | `check_site()` |
+| Choose a theme and other settings | `init_site()` |
+
+[What's different from pkgdown](articles/docly.md#coming-from-pkgdown)
+
+## What you get
+
+:::facts
+- :icon[play] **Real results** The code in your vignettes runs, so readers see its results and plots.
+- :icon[search] **Found in one key** Press `/` to search every help page and article.
+- :icon[refresh] **A live preview** Save a file, and the page reloads.
+- :icon[palette] **Yours to style** Seven themes in light and dark, or your own fonts and colours.
+- :icon[sparkle] **Ready for AI tools** Every page is also Markdown, listed in `llms.txt`.
+- :icon[heart] **Free** At work too. There's no account, and you host the site yourself.
+:::
+
+:::tip
+This site is built with docly, from [the package's own files](https://github.com/damurka/docly-r). For APIs, Markdown sites and every setting, see [Docly's documentation](https://docly.damurka.com).
+:::

@@ -11,7 +11,7 @@ Turns the help pages, vignettes, README and NEWS of an R package into a document
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://docly.damurka.com}
+  \item \url{https://docly-r.damurka.com}
   \item \url{https://github.com/damurka/docly-r}
   \item Report bugs at \url{https://github.com/damurka/docly-r/issues}
 }

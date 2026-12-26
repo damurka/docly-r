@@ -25,7 +25,7 @@ check_site()     # find broken links and other problems
 init_site()      # start a file for the theme and other settings
 ```
 
-[Get started](https://github.com/damurka/docly-r/blob/main/vignettes/docly.Rmd) shows the rest, and [docly.damurka.com](https://docly.damurka.com) has every setting.
+[Get started](https://docly-r.damurka.com/articles/docly/) shows the rest, and [docly.damurka.com](https://docly.damurka.com) has every setting.
 
 ## Licence
 

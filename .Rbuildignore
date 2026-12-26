@@ -6,3 +6,5 @@
 ^CRAN-SUBMISSION$
 ^docly$
 ^dist$
+^_site$
+^_pkgdown\.yml$

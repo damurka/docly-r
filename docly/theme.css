@@ -1,0 +1,25 @@
+/* Docly's own look: ink, cobalt and a highlighter, over the default theme. */
+@font-face { font-family: Hyperlegible; src: url(/fonts/hyperlegible.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Hyperlegible; src: url(/fonts/hyperlegible-italic.woff2) format("woff2"); font-weight: 200 800; font-style: italic; font-display: swap; }
+@font-face { font-family: "Hyperlegible Mono"; src: url(/fonts/hyperlegible-mono.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+
+:root {
+  --accent: #1f3fd6; --bg: #fff; --text: #10162f; --band: var(--bg);
+  --font: Hyperlegible, "Segoe UI", system-ui, sans-serif;
+  --mono: "Hyperlegible Mono", ui-monospace, Consolas, monospace;
+  --text-size: 17px; --h1-size: 42px; --h2-size: 27px; --heading-weight: 800;
+  --home-h2-size: 34px; --brand-size: 19px;
+  --hero-bg: #1f3fd6; --hero-text: #fff; --hero-link: #fff; --hero-button: #ffe14d; --hero-button-text: #10162f;
+  --hero-size: clamp(38px, 4.5vw, 60px);
+}
+:root[data-theme="dark"] { --hero-bg: #16276f; }
+
+.brand { font-weight: 800; }
+
+/* The home page: highlighted words in its title */
+.hero-top { padding: 24px 0 72px; }
+.hero-top h1 strong { padding: 0 .12em; background: linear-gradient(#ffe14d 0 0) 0 60% / 100% 84% no-repeat; color: #10162f; font-weight: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+@media (max-width: 900px) {
+  .hero-top { padding: 8px 0 48px; }
+  .hero-top .hero-art { display: none; } /* under the text it only pushes the page down */
+}

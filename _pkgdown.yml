@@ -1,0 +1,15 @@
+reference:
+  - title: Build a site
+    contents:
+      - build_site
+      - build_parts
+  - title: While you write
+    contents:
+      - preview_site
+      - check_site
+      - init_site
+  - title: The Docly program
+    contents:
+      - install_docly
+      - docly_version
+      - docly_is_installed

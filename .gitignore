@@ -3,5 +3,6 @@
 .RData
 .Rcheck
 /dist/
+/_site/
 /doc/
 /Meta/
