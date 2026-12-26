@@ -45,7 +45,7 @@ This site's home page is made this way. See [its file](https://github.com/damurk
 
 Any other `.md` file in the folder becomes a new page. For example, `docly/guides/faq.md` is at `/faq`.
 
-## Replace a page docly made
+## Replace a page Docly made
 
 Give your file the same path. `docly/guides/reference/index.md` replaces the first page of the reference.
 

@@ -4,7 +4,7 @@ description: "Your vignettes run when the site is built, so readers see what the
 output: rmarkdown::html_vignette
 ---
 
-Write a vignette as you always do. docly runs its code when it builds the site, and shows what comes out.
+Write a vignette as you always do. Docly runs its code when it builds the site, and shows what comes out.
 
 This page is a vignette too. Everything below comes from running it.
 
@@ -53,7 +53,7 @@ The site then shows only the code.
 
 You get a warning with the error, and the site shows the vignette's code without results.
 
-Does it need a password or a server? Knit it yourself, and keep the `.md` file beside it. docly uses that file and doesn't run the vignette:
+Does it need a password or a server? Knit it yourself, and keep the `.md` file beside it. Docly uses that file and doesn't run the vignette:
 
 ```{r, eval = FALSE}
 withr::with_dir("vignettes", knitr::knit("getting-started.Rmd"))

@@ -1,9 +1,9 @@
 ---
-title: "Get started with docly"
+title: "Get started with Docly"
 description: "Turn an R package into a documentation website."
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Get started with docly}
+  %\VignetteIndexEntry{Get started with Docly}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -12,7 +12,7 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 ```
 
-docly makes a website from the files your package already has. If you know
+Docly makes a website from the files your package already has. If you know
 pkgdown, you know most of it: the functions have the same names, and the groups
 in your `_pkgdown.yml` are used.
 
@@ -33,7 +33,7 @@ build_site()
 
 The site is in the `dist` folder, and opens in your browser.
 
-If you use roxygen2, run `devtools::document()` first. docly reads the help
+If you use roxygen2, run `devtools::document()` first. Docly reads the help
 pages from `man/`.
 
 ## What goes where

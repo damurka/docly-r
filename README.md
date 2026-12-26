@@ -1,4 +1,4 @@
-# docly
+# Docly for R
 
 Turn your R package into a documentation website, from the files it already has. The functions have the same names as in pkgdown, and the groups in your `_pkgdown.yml` are used. You don't need Node.js.
 

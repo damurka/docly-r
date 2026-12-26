@@ -18,7 +18,7 @@ install_docly()
 
 Some networks don't allow downloads from GitHub. Use one of these:
 
-- **With Node.js:** run `npm install -g @damurka/docly` in a terminal. docly finds it by itself.
+- **With Node.js:** run `npm install -g @damurka/docly` in a terminal. Docly finds it by itself.
 - **With a file someone gives you:** say where the program is.
 
 ```{r, eval = FALSE}
@@ -29,7 +29,7 @@ To keep that setting, put `DOCLY_PATH=C:/tools/docly.exe` in your `.Renviron` fi
 
 ## A function isn't on the site
 
-- Run `devtools::document()`. docly reads the help pages in `man/`, not your R files.
+- Run `devtools::document()`. Docly reads the help pages in `man/`, not your R files.
 - Look for `@keywords internal` in its comments. Those pages are left out.
 - Look for it under "Other", if you use groups.
 
@@ -37,7 +37,7 @@ To keep that setting, put `DOCLY_PATH=C:/tools/docly.exe` in your `.Renviron` fi
 
 - Look for a warning in the console. It has the error from the vignette.
 - Install knitr, if you don't have it.
-- Look for a `.md` file beside the vignette. docly uses that file and doesn't run the vignette.
+- Look for a `.md` file beside the vignette. Docly uses that file and doesn't run the vignette.
 
 ## The wrong `build_site()` runs
 

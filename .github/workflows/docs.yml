@@ -1,4 +1,4 @@
-# Builds this package's own site with docly and puts it on https://docly-r.damurka.com.
+# Builds this package's own site with Docly and puts it on https://docly-r.damurka.com.
 name: Documentation
 
 on:

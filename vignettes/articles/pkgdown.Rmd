@@ -10,18 +10,18 @@ Try it first. This doesn't change your pkgdown site:
 docly::build_site()
 ```
 
-Your docly site is in `dist`. Your pkgdown site stays in `docs`.
+Your Docly site is in `dist`. Your pkgdown site stays in `docs`.
 
 ## What stays the same
 
 - The names of the main functions: `build_site()`, `preview_site()`, `build_reference()` and others
-- `reference` and `articles` in `_pkgdown.yml`, which docly reads
+- `reference` and `articles` in `_pkgdown.yml`, which Docly reads
 - `vignettes/articles`, for articles that aren't in the package
 - Your README, NEWS, vignettes and help pages
 
 ## What is different
 
-| | pkgdown | docly |
+| | pkgdown | Docly |
 |---|---|---|
 | Folder of the site | `docs` | `dist` |
 | Runs vignettes | Yes | Yes |

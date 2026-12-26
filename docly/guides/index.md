@@ -1,19 +1,19 @@
 ---
 title: Documentation websites for R packages
-sidebar_label: docly for R
-description: docly is a free R package that turns your help pages, vignettes, README and NEWS into a documentation website.
+sidebar_label: Docly for R
+description: Docly for R is a free package that turns your help pages, vignettes, README and NEWS into a documentation website.
 ---
 
 :::hero A website from the package you **already have**
-docly turns your help pages, vignettes, README and NEWS into a fast, searchable site. You don't leave R.
+Docly turns your help pages, vignettes, README and NEWS into a fast, searchable site. You don't leave R.
 
 :::buttons
 - [Get started](articles/docly.md)
 - [See the functions](reference/index.md)
 :::
 
-![An R help page on a site made with docly, with its usage and arguments](/images/r-help-light.webp#light)
-![An R help page on a site made with docly, with its usage and arguments](/images/r-help-dark.webp#dark)
+![An R help page on a site made with Docly, with its usage and arguments](/images/r-help-light.webp#light)
+![An R help page on a site made with Docly, with its usage and arguments](/images/r-help-dark.webp#dark)
 :::
 
 ## Start in a minute
@@ -38,7 +38,7 @@ docly::build_site()
 The site opens in your browser, and its files are in the `dist` folder.
 :::
 
-## If you know pkgdown, you know docly
+## If you know pkgdown, you know Docly
 
 The functions have the same names, and the groups in your `_pkgdown.yml` are used.
 
@@ -74,5 +74,5 @@ The functions have the same names, and the groups in your `_pkgdown.yml` are use
 :::
 
 :::tip
-This site is built with docly, from [the package's own files](https://github.com/damurka/docly-r). For APIs, Markdown sites and every setting, see [Docly's documentation](https://docly.damurka.com).
+This site is built with Docly, from [the package's own files](https://github.com/damurka/docly-r). For APIs, Markdown sites and every setting, see [Docly's documentation](https://docly.damurka.com).
 :::

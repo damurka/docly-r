@@ -4,7 +4,7 @@ description: "Make a site for an API from its OpenAPI document, with or without 
 output: rmarkdown::html_vignette
 ---
 
-docly also makes a reference for a web API, from its [OpenAPI document](https://www.openapis.org/). Readers can try requests on the page. You don't need a package for this.
+Docly also makes a reference for a web API, from its [OpenAPI document](https://www.openapis.org/). Readers can try requests on the page. You don't need a package for this.
 
 See [a finished example](https://docly.damurka.com/example/).
 

@@ -31,7 +31,7 @@ Each group gets a heading in the sidebar and on the Reference page. This site's 
 - **Wrote a name wrong?** You get a warning when you build.
 
 :::tip Do you have a `_pkgdown.yml`?
-Keep it. docly uses its `reference` and `articles` when `_docly.yml` has none.
+Keep it. Docly uses its `reference` and `articles` when `_docly.yml` has none.
 :::
 
 ## Pick several at once

@@ -35,5 +35,5 @@ VignetteBuilder:
 Config/testthat/edition: 3
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-SystemRequirements: docly (>= 0.6.0), available via install_docly()
+SystemRequirements: Docly (>= 0.6.2), available via install_docly()
 RoxygenNote: 7.3.2
