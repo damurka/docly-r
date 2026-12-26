@@ -37,14 +37,28 @@ The others are `default`, `purple` and `solarized`. Every theme has a light and 
 
 To change only the main colour, add `accentColor: "#0f766e"`.
 
-## Add your logo and links
+## Add your logo
 
-Put your logo in `docly/public`, then:
+Save it as `man/figures/logo.svg` or `man/figures/logo.png`, and it's in the header and the browser tab. To use another file, put it in `docly/public`, then:
 
 ```yaml
 publicDir: docly/public
 logoUrl: /logo.svg
+```
 
+## The version beside the name
+
+It comes from `DESCRIPTION`. A development version, such as `1.2.0.9000`, is amber, so readers can tell it from a release.
+
+To show other text, or none:
+
+```yaml
+versionLabel: "1.2"    # or false
+```
+
+## Add links
+
+```yaml
 headerLinks:
   - text: GitHub
     url: https://github.com/me/mypackage

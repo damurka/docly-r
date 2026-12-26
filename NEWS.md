@@ -6,6 +6,7 @@ First version.
 * `build_site()` builds a site from an R package, an OpenAPI document or Markdown files. `build_reference()`, `build_articles()`, `build_home()` and `build_news()` build one part.
 * The code in vignettes and the examples of help pages are run, so the site shows their results, plots and tables.
 * The site has pages for the authors, the citation, the license, the contributing guide and the code of conduct, and links to the source code.
+* The version in `DESCRIPTION` is beside the package's name, and the logo in `man/figures` is in the header. Both need Docly 0.6.3.
 * `preview_site()` shows the site while you write, and knits a vignette again when you save it.
 * `check_site()` finds problems.
 * `_docly.yml` has all the settings: the look, the links, and the groups of functions and articles. `init_site()` starts one. The groups in `_pkgdown.yml` are used when it has none.
