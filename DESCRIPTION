@@ -1,0 +1,37 @@
+Package: docly
+Title: Build Documentation Sites from R Packages, OpenAPI Documents and
+    Markdown
+Version: 0.1.0
+Authors@R:
+    person("David", "Kariuki", , "hello@damurka.com", role = c("aut", "cre", "cph"))
+Description: Turns the help pages, vignettes, README and NEWS of an R package
+    into a documentation website, with search, light and dark themes, and a
+    preview that reloads when a file is saved. OpenAPI documents and folders
+    of Markdown files can be added, or have a site of their own. The functions
+    follow the names used by 'pkgdown', and existing 'pkgdown' configuration
+    files are read. The sites are made by the 'Docly' command line program,
+    which is downloaded only when asked for, and needs neither 'Node.js' nor
+    'npm'.
+License: MIT + file LICENSE
+URL: https://docly.damurka.com, https://github.com/damurka/docly-r
+BugReports: https://github.com/damurka/docly-r/issues
+Depends:
+    R (>= 4.0.0)
+Imports:
+    cli (>= 3.4.0),
+    processx,
+    tools,
+    utils,
+    withr
+Suggests:
+    knitr,
+    pkgdown,
+    rmarkdown,
+    testthat (>= 3.0.0)
+VignetteBuilder:
+    knitr
+Config/testthat/edition: 3
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+SystemRequirements: docly (>= 0.6.0), available via install_docly()
+RoxygenNote: 7.3.2

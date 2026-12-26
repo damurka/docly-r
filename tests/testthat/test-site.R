@@ -1,0 +1,148 @@
+# These run the program itself.
+
+test_that("a whole site is built", {
+  skip_if_not(docly_is_installed())
+  path <- local_package()
+  expect_message(out <- build_site(path, preview = FALSE), "Wrote \\d+ pages")
+  expect_equal(normalizePath(out, winslash = "/"), file.path(path, "dist"))
+  pages <- html_pages(out)
+  expect_true(all(c(
+    "index.html", "reference/index.html", "reference/add/index.html",
+    "articles/start/index.html", "changelog/index.html"
+  ) %in% pages))
+})
+
+test_that("options and the options file are used", {
+  skip_if_not(docly_is_installed())
+  path <- local_package()
+  suppressMessages(init_site(path))
+  suppressMessages(build_site(path, preview = FALSE, out = "site", base = "/mypackage", site_url = "https://me.test"))
+  home <- paste(readLines(file.path(path, "site", "index.html"), warn = FALSE), collapse = "\n")
+  expect_match(home, "https://github.com/me/mypackage", fixed = TRUE)
+  expect_match(home, "/mypackage/_assets/", fixed = TRUE)
+  expect_true(file.exists(file.path(path, "site", "sitemap.xml")))
+})
+
+test_that("each part is built alone", {
+  skip_if_not(docly_is_installed())
+  parts <- list(
+    list(build_reference, c("reference/add/index.html", "reference/index.html")),
+    list(build_articles, c("articles/index.html", "articles/start/index.html")),
+    list(build_home, "index.html"),
+    list(build_news, "changelog/index.html")
+  )
+  for (part in parts) {
+    path <- local_package()
+    suppressMessages(out <- part[[1]](path))
+    expect_setequal(html_pages(out), part[[2]])
+    expect_true(dir.exists(file.path(out, "_assets")))
+  }
+})
+
+test_that("a part leaves the other pages alone", {
+  skip_if_not(docly_is_installed())
+  path <- local_package()
+  suppressMessages(out <- build_site(path, preview = FALSE))
+  before <- list.files(out, recursive = TRUE)
+  writeLines(c("# mypackage 0.2.0", "", "* Something newer."), file.path(path, "NEWS.md"))
+  writeLines(c("# mypackage", "", "Another text."), file.path(path, "README.md"))
+  suppressMessages(build_news(path))
+  read <- function(file) paste(readLines(file.path(out, file), warn = FALSE), collapse = "\n")
+  expect_match(read("changelog/index.html"), "Something newer")
+  expect_no_match(read("index.html"), "Another text")
+  expect_equal(list.files(out, recursive = TRUE), before)
+})
+
+test_that("a part that isn't there is an error", {
+  skip_if_not(docly_is_installed())
+  path <- local_package()
+  unlink(file.path(path, c("NEWS.md", "vignettes", "man")), recursive = TRUE)
+  expect_error(build_news(path), "NEWS.md")
+  expect_error(build_articles(path), "vignettes")
+  expect_error(build_reference(path), "man")
+  expect_false(dir.exists(file.path(path, "dist")))
+})
+
+test_that("Docly's errors are shown", {
+  skip_if_not(docly_is_installed())
+  path <- local_package()
+  expect_error(build_site(path, preview = FALSE, wat = "x"), "unknown option --wat")
+  expect_error(build_site(path, preview = FALSE, guides = "nope"), "guides folder not found")
+  expect_error(build_site(withr::local_tempdir(), preview = FALSE), "no spec given")
+})
+
+test_that("a good package has no problems", {
+  skip_if_not(docly_is_installed())
+  path <- local_package()
+  expect_message(found <- check_site(path), "No problems")
+  expect_equal(nrow(found), 0)
+  expect_named(found, c("type", "file", "line", "problem"))
+  expect_false(dir.exists(file.path(path, "dist")))
+})
+
+test_that("problems are found", {
+  skip_if_not(docly_is_installed())
+  path <- local_package(list(
+    "README.md" = c("# mypackage", "", "See [this](nothing.md) and ![](lost.png)."),
+    "man/add.Rd" = c("\\name{add}", "\\alias{add}", "\\title{Add}", "\\description{Adds.}", "\\nonsense{x}")
+  ))
+  expect_message(found <- check_site(path), "problem")
+  expect_setequal(unique(found$type), c("rd", "site", "link"))
+  expect_equal(found$file[found$type == "site"], "README.md")
+  expect_match(found$problem[found$type == "link"], "nothing.md")
+  expect_true(5L %in% found$line[found$type == "rd"])
+})
+
+test_that("_pkgdown.yml is checked", {
+  skip_if_not(docly_is_installed())
+  skip_if_not_installed("pkgdown")
+  path <- local_package(list("_pkgdown.yml" = c("reference:", "- title: All", "  contents:", "  - subtract")))
+  suppressMessages(found <- check_site(path))
+  expect_equal(found$type, "pkgdown")
+  expect_equal(found$file, "_pkgdown.yml")
+  expect_match(found$problem, "subtract")
+
+  writeLines(c("reference:", "- title: All", "  contents:", "  - add"), file.path(path, "_pkgdown.yml"))
+  suppressMessages(found <- check_site(path))
+  expect_equal(nrow(found), 0)
+})
+
+test_that("a site that can't be built is a problem", {
+  skip_if_not(docly_is_installed())
+  path <- local_package()
+  suppressMessages(found <- check_site(path, guides = "nope"))
+  expect_equal(found$type, "site")
+  expect_match(found$problem, "guides folder not found")
+})
+
+test_that("a preview runs in the background until it is stopped", {
+  skip_on_cran()
+  skip_if_not(docly_is_installed())
+  opened <- NULL
+  local_mocked_bindings(open_browser = function(url) opened <<- url)
+  withr::defer(suppressMessages(stop_preview()))
+  path <- local_package()
+
+  suppressMessages(site <- preview_site(path, port = 48123))
+  expect_true(site$is_alive())
+  expect_match(opened, "^http://localhost:\\d+/$")
+  page <- function() paste(readLines(opened, warn = FALSE), collapse = "\n")
+  expect_match(page(), "mypackage")
+
+  writeLines(c("# mypackage", "", "Changed while it runs."), file.path(path, "README.md"))
+  for (i in 1:50) if (grepl("Changed while it runs", page())) break else Sys.sleep(0.1)
+  expect_match(page(), "Changed while it runs")
+
+  # A second one for the same folder takes its place.
+  suppressMessages(again <- build_site(path, preview = TRUE))
+  expect_false(site$is_alive())
+  expect_message(count <- stop_preview(), "Stopped 1 preview")
+  expect_equal(count, 1L)
+  expect_message(stop_preview(), "No preview")
+})
+
+test_that("a preview that can't start is explained", {
+  skip_on_cran()
+  skip_if_not(docly_is_installed())
+  expect_error(preview_site(local_package(), guides = "nope"), "guides folder not found")
+})

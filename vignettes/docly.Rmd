@@ -1,0 +1,165 @@
+---
+title: "Get started with docly"
+description: "Turn an R package into a documentation website."
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Get started with docly}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+docly makes a website from the files your package already has. If you know
+pkgdown, you know most of it: the functions have the same names, and your
+`_pkgdown.yml` is read.
+
+## Your first site
+
+Install the Docly program. You do this once, and it is about 80 MB.
+
+```{r}
+library(docly)
+install_docly()
+```
+
+Then, in your package's folder:
+
+```{r}
+build_site()
+```
+
+The site is in the `dist` folder, and opens in your browser.
+
+If you use roxygen2, run `devtools::document()` first. docly reads the help
+pages from `man/`.
+
+## What goes where
+
+| In your package | On the site |
+|---|---|
+| `README.md` | Home page |
+| `man/*.Rd` | Reference |
+| `vignettes/` | Articles |
+| `NEWS.md` | Changelog |
+| `_pkgdown.yml` | Groups and order |
+
+## See changes while you write
+
+```{r}
+preview_site()
+```
+
+Save a file, and the page reloads. The preview runs in the background, so you
+can go on using R. When you are done:
+
+```{r}
+stop_preview()
+```
+
+## Group the reference
+
+Add a `_pkgdown.yml` file to your package:
+
+```yaml
+reference:
+  - title: Get data
+    desc: Download data from the server.
+    contents:
+      - get_data
+      - starts_with("read_")
+
+articles:
+  - title: Guides
+    contents:
+      - getting-started
+```
+
+Help pages in no group are listed under "Other". docly doesn't use pkgdown's
+`template` and `navbar` settings.
+
+## Change how it looks
+
+```{r}
+init_site()
+```
+
+This creates `docly/docly.config.json`. For example, for a green theme:
+
+```json
+{
+  "rPackage": "..",
+  "headerLinks": [{ "text": "GitHub", "url": "https://github.com/me/mypackage", "icon": "github" }],
+  "themePreset": "forest"
+}
+```
+
+See [every setting](https://docly.damurka.com/configure/options/).
+
+## Find problems
+
+```{r}
+check_site()
+```
+
+You get a data frame with a row for each problem: a wrong name in
+`_pkgdown.yml`, a mistake in an `.Rd` file, or a link that leads nowhere.
+
+## Build one part
+
+| Function | Pages |
+|---|---|
+| `build_reference()` | Help pages |
+| `build_articles()` | Vignettes |
+| `build_home()` | Home page |
+| `build_news()` | Changelog |
+
+The other pages stay as they are, so run `build_site()` before you publish.
+
+## Publish
+
+`dist` is a folder of ordinary files, so any web host can serve it. If the
+address has a folder in it, as on GitHub Pages, name it in `base`:
+
+```{r}
+build_site(
+  base = "/mypackage",
+  site_url = "https://me.github.io",
+  preview = FALSE
+)
+```
+
+## Show results in vignettes
+
+docly doesn't run the code in your vignettes, so they show the code without its
+results. To show those too, knit the vignette to Markdown first:
+
+```{r}
+withr::with_dir("vignettes", knitr::knit("getting-started.Rmd"))
+```
+
+docly then uses `getting-started.md` and its plots.
+
+## Coming from pkgdown
+
+| | pkgdown | docly |
+|---|---|---|
+| Folder of the site | `docs` | `dist` |
+| Runs examples and vignettes | Yes | No |
+| Look | `template` in `_pkgdown.yml` | `docly/docly.config.json` |
+| Can add an OpenAPI document | No | Yes |
+
+pkgdown has functions with the same names. If you load both packages, write
+`docly::build_site()`.
+
+## An API, or only Markdown
+
+You don't need a package. For an OpenAPI document:
+
+```{r}
+build_site("path/to/folder", spec = "openapi.json")
+```
+
+To add a folder of Markdown pages, also give `guides = "guides"`.
