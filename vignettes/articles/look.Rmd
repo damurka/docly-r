@@ -10,15 +10,12 @@ Start a file for your settings:
 init_site()
 ```
 
-This makes `docly/docly.config.json`, and keeps it out of your built package. With `preview_site()` running, you see each change when you save.
+This makes `_docly.yml` in your package, and keeps it out of your built package. With `preview_site()` running, you see each change when you save.
 
 ## Choose a theme
 
-```json
-{
-  "rPackage": "..",
-  "themePreset": "forest"
-}
+```yaml
+themePreset: forest
 ```
 
 :::tabs
@@ -38,31 +35,31 @@ This makes `docly/docly.config.json`, and keeps it out of your built package. Wi
 
 The others are `default`, `purple` and `solarized`. Every theme has a light and a dark version.
 
-To change only the main colour, add `"accentColor": "#0f766e"`.
+To change only the main colour, add `accentColor: "#0f766e"`.
 
 ## Add your logo and links
 
 Put your logo in `docly/public`, then:
 
-```json
-{
-  "rPackage": "..",
-  "publicDir": "public",
-  "logoUrl": "/logo.svg",
-  "headerLinks": [
-    { "text": "GitHub", "url": "https://github.com/me/mypackage", "icon": "github" }
-  ],
-  "helpLinks": [
-    { "text": "Report a problem", "url": "https://github.com/me/mypackage/issues" }
-  ]
-}
+```yaml
+publicDir: docly/public
+logoUrl: /logo.svg
+
+headerLinks:
+  - text: GitHub
+    url: https://github.com/me/mypackage
+    icon: github
+
+helpLinks:
+  - text: Report a problem
+    url: https://github.com/me/mypackage/issues
 ```
 
 Header links are at the top right. Help links are in the Help menu, and at the bottom of each page.
 
 ## Use your own colours
 
-Add `"customCss": "theme.css"` to the settings, and make the file `docly/theme.css`:
+Add `customCss: docly/theme.css` to `_docly.yml`, and make that file:
 
 ```css
 :root {

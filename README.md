@@ -1,6 +1,6 @@
 # docly
 
-Turn your R package into a documentation website, from the files it already has. The functions have the same names as in pkgdown, and your `_pkgdown.yml` is read. You don't need Node.js.
+Turn your R package into a documentation website, from the files it already has. The functions have the same names as in pkgdown, and the groups in your `_pkgdown.yml` are used. You don't need Node.js.
 
 ## Install
 
@@ -22,7 +22,7 @@ library(docly)
 build_site()     # the whole site, in the dist folder
 preview_site()   # see it change while you write
 check_site()     # find broken links and other problems
-init_site()      # start a file for the theme and other settings
+init_site()      # start _docly.yml, for the theme and other settings
 ```
 
 [Get started](https://docly-r.damurka.com/articles/docly/) shows the rest, and [docly.damurka.com](https://docly.damurka.com) has every setting.

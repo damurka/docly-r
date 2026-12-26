@@ -38,10 +38,12 @@ preview_site <- function(path = ".", port = NULL, knit = TRUE, ...) {
   stop_previews(path)
   if (check_flag(knit)) options <- with_knitted(path, options, "preview")
 
+  args <- site_args("dev", path, options)
+  check_reads(binary, args)
   # A file, because a full pipe that nobody reads would stop the server.
   log <- tempfile("docly-preview-", fileext = ".log")
   process <- withr::with_dir(path, processx::process$new(
-    binary, site_args("dev", path, options),
+    binary, args,
     stdout = log, stderr = "2>&1", cleanup = TRUE, cleanup_tree = TRUE
   ))
   url <- wait_for_url(process, log)

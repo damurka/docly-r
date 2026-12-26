@@ -26,13 +26,10 @@ build_site("path/to/folder", spec = "openapi.json", guides = "guides")
 
 ## Together with an R package
 
-For a package that calls an API, put both on one site. In `docly/docly.config.json`:
+For a package that calls an API, put both on one site. In the package's `_docly.yml`:
 
-```json
-{
-  "rPackage": "..",
-  "spec": "openapi.json"
-}
+```yaml
+spec: openapi.json
 ```
 
 The help pages, articles and API share one menu and one search.

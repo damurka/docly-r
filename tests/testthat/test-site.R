@@ -93,18 +93,20 @@ test_that("problems are found", {
   expect_true(5L %in% found$line[found$type == "rd"])
 })
 
-test_that("_pkgdown.yml is checked", {
-  skip_if_not(docly_is_installed())
-  skip_if_not_installed("pkgdown")
-  path <- local_package(list("_pkgdown.yml" = c("reference:", "- title: All", "  contents:", "  - subtract")))
-  suppressMessages(found <- check_site(path))
-  expect_equal(found$type, "pkgdown")
-  expect_equal(found$file, "_pkgdown.yml")
-  expect_match(found$problem, "subtract")
+test_that("the names in the groups are checked", {
+  skip_if_no_yml()
+  groups <- c("reference:", "- title: All", "  contents:", "  - add", "  - subtract", "  - divide")
+  for (file in c("_docly.yml", "_pkgdown.yml")) {
+    path <- local_package(stats::setNames(list(groups), file))
+    suppressMessages(found <- check_site(path))
+    expect_equal(found$type, c("settings", "settings"))
+    expect_equal(found$file, c(file, file))
+    expect_match(found$problem[[1]], "subtract")
 
-  writeLines(c("reference:", "- title: All", "  contents:", "  - add"), file.path(path, "_pkgdown.yml"))
-  suppressMessages(found <- check_site(path))
-  expect_equal(nrow(found), 0)
+    writeLines(groups[1:4], file.path(path, file))
+    suppressMessages(found <- check_site(path))
+    expect_equal(nrow(found), 0)
+  }
 })
 
 test_that("a site that can't be built is a problem", {

@@ -13,8 +13,8 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 ```
 
 docly makes a website from the files your package already has. If you know
-pkgdown, you know most of it: the functions have the same names, and your
-`_pkgdown.yml` is read.
+pkgdown, you know most of it: the functions have the same names, and the groups
+in your `_pkgdown.yml` are used.
 
 ## Your first site
 
@@ -44,7 +44,7 @@ pages from `man/`.
 | `man/*.Rd` | Reference |
 | `vignettes/` | Articles |
 | `NEWS.md` | Changelog |
-| `_pkgdown.yml` | Groups and order |
+| `_docly.yml` | The look, links, groups and order |
 
 ## See changes while you write
 
@@ -70,9 +70,24 @@ build_site(knit = FALSE)
 
 [See a vignette with its results](https://docly-r.damurka.com/articles/results/).
 
+## Change how it looks
+
+```{r}
+init_site()
+```
+
+This creates `_docly.yml`, the file for all of your site's settings. For example,
+for a green theme:
+
+```yaml
+themePreset: forest
+```
+
+[Themes, logo and links](https://docly-r.damurka.com/articles/look/).
+
 ## Group your functions
 
-Add a `_pkgdown.yml` file to your package:
+In the same file:
 
 ```yaml
 reference:
@@ -84,23 +99,6 @@ reference:
 ```
 
 [More about groups](https://docly-r.damurka.com/articles/organise/).
-
-## Change how it looks
-
-```{r}
-init_site()
-```
-
-This creates `docly/docly.config.json`. For example, for a green theme:
-
-```json
-{
-  "rPackage": "..",
-  "themePreset": "forest"
-}
-```
-
-[Themes, logo and links](https://docly-r.damurka.com/articles/look/).
 
 ## Find problems
 

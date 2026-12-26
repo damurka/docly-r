@@ -27,7 +27,6 @@ Imports:
     withr
 Suggests:
     knitr,
-    pkgdown,
     pkgload,
     rmarkdown,
     testthat (>= 3.0.0)

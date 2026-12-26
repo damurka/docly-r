@@ -16,7 +16,7 @@ Your site opens in the browser. The preview runs in the background, so you can g
 |---|---|
 | A vignette | Runs it again, and reloads the page |
 | Your package's R code or data | Runs every vignette again |
-| README or NEWS | Reloads the page |
+| README, NEWS or `_docly.yml` | Reloads the page |
 | roxygen2 comments | Changes after `devtools::document()` |
 
 If a vignette's code fails, its page shows the error. Correct it and save.
@@ -37,7 +37,7 @@ You get a data frame with a row for each problem:
 
 | `type` | What is wrong |
 |---|---|
-| `pkgdown` | `_pkgdown.yml` can't be read, or names a page that doesn't exist |
+| `settings` | `_docly.yml` or `_pkgdown.yml` names a page that doesn't exist |
 | `rd` | A mistake in an `.Rd` file |
 | `link` | A link that leads nowhere |
 | `site` | Something else, such as a missing image |

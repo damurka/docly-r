@@ -1,3 +1,25 @@
+# The settings of https://docly-r.damurka.com
+title: docly for R
+siteUrl: https://docly-r.damurka.com
+logoUrl: /logo.svg
+customCss: docly/theme.css
+guides: docly/guides
+publicDir: docly/public
+
+headerLinks:
+  - text: Docly
+    url: https://docly.damurka.com
+    icon: book
+  - text: GitHub
+    url: https://github.com/damurka/docly-r
+    icon: github
+
+helpLinks:
+  - text: Report a problem
+    url: https://github.com/damurka/docly-r/issues
+  - text: Every setting
+    url: https://docly.damurka.com/configure/options/
+
 reference:
   - title: Build a site
     contents:

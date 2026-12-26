@@ -28,10 +28,10 @@ is_r_package <- function(path) file.exists(file.path(path, "DESCRIPTION"))
 
 config_names <- c("docly.config.json", "docly.config.mjs", "docly.config.js")
 
-# The site's options file, relative to `path`. Docly itself looks only beside
+# The site's settings file, relative to `path`. Docly itself looks only beside
 # the package, not in its docly folder.
 find_config <- function(path) {
-  files <- c(file.path("docly", config_names), config_names)
+  files <- c("_docly.yml", "_docly.yaml", file.path("docly", config_names), config_names)
   found <- files[file.exists(file.path(path, files))]
   if (length(found)) found[[1]] else NULL
 }
@@ -62,8 +62,21 @@ site_args <- function(command, path, options = list()) {
   c(command, cli_options(options))
 }
 
+# Older programs can't read _docly.yml, and don't say so in a helpful way.
+check_reads <- function(binary, args) {
+  if (!any(grepl("^--config=.*\\.ya?ml$", args))) return(invisible())
+  version <- package_version(binary_version(binary), strict = FALSE)
+  if (is.na(version) || version < "0.6.2") {
+    abort(c(
+      "Reading {.path _docly.yml} needs Docly 0.6.2 or later.",
+      i = "To get it, run {.run docly::install_docly(force = TRUE)}. With npm, run {.code npm install -g @damurka/docly}."
+    ))
+  }
+}
+
 run_docly <- function(args, path = ".") {
   binary <- check_docly()
+  check_reads(binary, args)
   withr::with_dir(path, processx::run(binary, args, error_on_status = FALSE, encoding = "UTF-8"))
 }
 

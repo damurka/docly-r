@@ -68,13 +68,10 @@ Your site is at `https://<owner>.github.io/mypackage/`.
 
 ## With your own domain
 
-Leave out `base`, and name the domain in `docly/docly.config.json`:
+Leave out `base`, and name the domain in `_docly.yml`:
 
-```json
-{
-  "rPackage": "..",
-  "siteUrl": "https://mypackage.example.com"
-}
+```yaml
+siteUrl: https://mypackage.example.com
 ```
 
 Search engines then get the right addresses, and a sitemap. Set the domain itself in **Settings → Pages**.

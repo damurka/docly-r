@@ -5,9 +5,8 @@
 #' vignettes isn't run.
 #'
 #' @section What is checked:
-#' * `"pkgdown"`: `_pkgdown.yml` can be read, and names help pages and vignettes
-#'   that exist. The full check needs the 'pkgdown' package. It stops at the
-#'   first problem, so run `check_site()` again after you fix it.
+#' * `"settings"`: the groups in `_docly.yml` or `_pkgdown.yml` name help pages
+#'   and vignettes that exist, and the file can be read.
 #' * `"rd"`: the `.Rd` files in `man/`, with [tools::checkRd()].
 #' * `"link"`: links that lead nowhere. After the first 30, only their number is
 #'   given.
@@ -39,7 +38,6 @@ check_site <- function(path = ".", ...) {
   path <- check_path(path)
   check_docly()
   found <- rbind(
-    check_pkgdown_file(path),
     check_rd_files(path),
     check_built_site(path, list(...))
   )
@@ -61,37 +59,7 @@ problems <- function(type = character(), file = character(), line = NA_integer_,
   )
 }
 
-pkgdown_files <- c(
-  "_pkgdown.yml", "_pkgdown.yaml", "pkgdown/_pkgdown.yml",
-  "pkgdown/_pkgdown.yaml", "inst/_pkgdown.yml"
-)
-
-check_pkgdown_file <- function(path) {
-  file <- pkgdown_files[file.exists(file.path(path, pkgdown_files))]
-  if (!length(file) || !is_r_package(path)) return(problems())
-  if (!requireNamespace("pkgdown", quietly = TRUE)) {
-    cli::cli_alert_info("Install {.pkg pkgdown} to also check the names in {.path {file[[1]]}}.")
-    return(problems())
-  }
-  error <- tryCatch(
-    {
-      suppressMessages(pkgdown::check_pkgdown(with_url(pkgdown::as_pkgdown(path))))
-      NULL
-    },
-    error = identity
-  )
-  if (is.null(error)) return(problems())
-  problems("pkgdown", file[[1]], problem = one_line(conditionMessage(error)))
-}
-
 one_line <- function(text) trimws(gsub("\\s+", " ", paste(cli::ansi_strip(text), collapse = " ")))
-
-# pkgdown asks for the site's address in two files. Docly doesn't need it.
-with_url <- function(pkg) {
-  pkg$meta$url <- "https://example.com"
-  pkg$desc$set_urls(pkg$meta$url)
-  pkg
-}
 
 check_rd_files <- function(path) {
   files <- list.files(file.path(path, "man"), "\\.[Rr]d$", full.names = TRUE)
@@ -140,10 +108,12 @@ first_group <- function(pattern, text) {
   vapply(parts, function(p) if (length(p)) p[[2]] else NA_character_, "")
 }
 
+settings_files <- c("_docly.yml", "_docly.yaml", "_pkgdown.yml", "_pkgdown.yaml")
+
 # "README.md: the image x.png wasn't found."
 site_problems <- function(notes) {
   file <- first_group("^([^ :]+\\.\\w+)\\b", notes)
-  type <- ifelse(basename(file) %in% basename(pkgdown_files), "pkgdown", "site")
+  type <- ifelse(basename(file) %in% settings_files, "settings", "site")
   problems(type, file, problem = notes)
 }
 

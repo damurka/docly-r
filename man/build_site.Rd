@@ -23,8 +23,9 @@ The folder with the site, invisibly.
 \description{
 Makes the whole site as files that any web host can serve. In an R package,
 the README becomes the home page, \verb{man/} the reference, \verb{vignettes/} the
-articles and \code{NEWS.md} the changelog. The groups and order in
-\verb{_pkgdown.yml} are used.
+articles and \code{NEWS.md} the changelog. The look, the links and the groups of
+functions come from \verb{_docly.yml}, which \code{\link[=init_site]{init_site()}} makes. The groups in
+\verb{_pkgdown.yml} are used when \verb{_docly.yml} has none.
 }
 \details{
 Run \code{devtools::document()} first when you use roxygen2, because the help

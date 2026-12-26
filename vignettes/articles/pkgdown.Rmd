@@ -15,7 +15,7 @@ Your docly site is in `dist`. Your pkgdown site stays in `docs`.
 ## What stays the same
 
 - The names of the main functions: `build_site()`, `preview_site()`, `build_reference()` and others
-- `reference` and `articles` in `_pkgdown.yml`
+- `reference` and `articles` in `_pkgdown.yml`, which docly reads
 - `vignettes/articles`, for articles that aren't in the package
 - Your README, NEWS, vignettes and help pages
 
@@ -26,7 +26,7 @@ Your docly site is in `dist`. Your pkgdown site stays in `docs`.
 | Folder of the site | `docs` | `dist` |
 | Runs vignettes | Yes | Yes |
 | Runs examples | Yes | No |
-| Look and links | `template` and `navbar` in `_pkgdown.yml` | `docly/docly.config.json` |
+| Look and links | `template` and `navbar` in `_pkgdown.yml` | `themePreset` and `headerLinks` in `_docly.yml` |
 | Interactive tables and maps | Yes | As a still picture |
 | Preview reloads when you save | No | Yes |
 | Can document a web API | No | Yes |
@@ -38,15 +38,16 @@ If you need the results of examples or interactive widgets on the page, stay wit
 :::steps
 ### Move your settings
 
-Run `init_site()`, then put these in `docly/docly.config.json`:
+Run `init_site()`, then put these in `_docly.yml`:
 
-| In `_pkgdown.yml` | In `docly.config.json` |
+| In `_pkgdown.yml` | In `_docly.yml` |
 |---|---|
 | `url` | `siteUrl` |
 | `template: bootswatch` | `themePreset` |
 | `navbar` | `headerLinks` and `helpLinks` |
+| `reference` and `articles` | The same. Copy them as they are |
 
-Keep `reference` and `articles` where they are.
+Then delete `_pkgdown.yml`, once you no longer build the pkgdown site.
 
 ### Check it
 

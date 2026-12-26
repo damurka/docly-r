@@ -40,14 +40,14 @@ The site opens in your browser, and its files are in the `dist` folder.
 
 ## If you know pkgdown, you know docly
 
-The functions have the same names, and your `_pkgdown.yml` is read.
+The functions have the same names, and the groups in your `_pkgdown.yml` are used.
 
 | To do this | Use |
 |---|---|
 | Build the whole site | `build_site()` |
 | See it change while you write | `preview_site()` |
 | Find broken links and other problems | `check_site()` |
-| Choose a theme and other settings | `init_site()` |
+| Start `_docly.yml`, for the theme and other settings | `init_site()` |
 
 [Move from pkgdown](articles/pkgdown.md)
 

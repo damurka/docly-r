@@ -2,7 +2,7 @@
 % Please edit documentation in R/init.R
 \name{init_site}
 \alias{init_site}
-\title{Start an options file for a site}
+\title{Start a settings file for a site}
 \usage{
 init_site(path = ".")
 }
@@ -13,16 +13,22 @@ init_site(path = ".")
 The path of the new file, invisibly.
 }
 \description{
-Creates \code{docly/docly.config.json}, where the site's settings go: its theme,
-address, links at the top, and more. You need it only to change something. The
-other functions find it by themselves.
+Creates \verb{_docly.yml}, where the site's settings go: its theme, address, links
+at the top, and the groups of its functions. You need it only to change
+something. The other functions find it by themselves.
 }
 \details{
-In an R package, the file is for that package, with a link to its GitHub
-repository when \code{DESCRIPTION} has one. The \code{docly} and \code{dist} folders are
-also added to \code{.Rbuildignore}, so that they stay out of the built package.
+In an R package, the file starts with a link to its GitHub repository when
+\code{DESCRIPTION} has one. The groups in your \verb{_pkgdown.yml} are used until
+\verb{_docly.yml} has groups of its own. The settings file, and the \code{docly} and
+\code{dist} folders, are also added to \code{.Rbuildignore}, so that they stay out of
+the built package. Put your logo and pages in the \code{docly} folder.
+
 Elsewhere, the file is for the OpenAPI document in the folder, such as
 \code{openapi.json}.
+
+A site whose settings are in \code{docly/docly.config.json} or \code{docly.config.json}
+works too. \verb{_docly.yml} is used when there are both.
 }
 \examples{
 pkg <- file.path(tempdir(), "mypackage")
@@ -32,8 +38,8 @@ writeLines(
   file.path(pkg, "DESCRIPTION")
 )
 
-config <- init_site(pkg)
-writeLines(readLines(config))
+settings <- init_site(pkg)
+writeLines(readLines(settings))
 
 unlink(pkg, recursive = TRUE)
 }

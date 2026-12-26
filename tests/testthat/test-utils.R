@@ -19,6 +19,9 @@ test_that("the package and its options file are found", {
   dir.create(file.path(path, "docly"))
   writeLines("{}", file.path(path, "docly", "docly.config.json"))
   expect_equal(find_config(path), "docly/docly.config.json")
+  writeLines("themePreset: ocean", file.path(path, "_docly.yml"))
+  expect_equal(find_config(path), "_docly.yml")
+  expect_equal(site_args("build", path), c("build", "--config=_docly.yml", "--r-package=."))
   expect_equal(site_args("dev", withr::local_tempdir()), "dev")
 })
 
@@ -29,6 +32,14 @@ test_that("the folder for the site is Docly's own choice", {
   writeLines('{ "out": "public" }', file.path(path, "docly.config.json"))
   expect_equal(output_folder(path, list()), file.path(path, "public"))
   expect_equal(output_folder(path, list(out = "site")), file.path(path, "site"))
+
+  yml <- file.path(path, "_docly.yml")
+  for (line in c("out: my site", "out: 'my site'", 'out: "my site"  # here', "out: my site # here")) {
+    writeLines(c("title: x", line, "theme: dark"), yml)
+    expect_equal(output_folder(path, list()), file.path(path, "my site"))
+  }
+  writeLines(c("# out: no", "title: about: out"), yml)
+  expect_equal(output_folder(path, list()), file.path(path, "dist"))
 })
 
 test_that("Docly's answers are understood", {

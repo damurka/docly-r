@@ -2,8 +2,9 @@
 #'
 #' Makes the whole site as files that any web host can serve. In an R package,
 #' the README becomes the home page, `man/` the reference, `vignettes/` the
-#' articles and `NEWS.md` the changelog. The groups and order in
-#' `_pkgdown.yml` are used.
+#' articles and `NEWS.md` the changelog. The look, the links and the groups of
+#' functions come from `_docly.yml`, which [init_site()] makes. The groups in
+#' `_pkgdown.yml` are used when `_docly.yml` has none.
 #'
 #' Run `devtools::document()` first when you use roxygen2, because the help
 #' pages are read from `man/`.
@@ -203,14 +204,19 @@ copy_into <- function(from, to, files) {
   }
 }
 
-# The folder Docly would write: from the options, or the options file.
+# The folder Docly would write: from the options, or the settings file.
 output_folder <- function(path, options) {
   out <- options$out
   config <- if (is.null(options$config)) find_config(path) else options$config
-  if (is.null(out) && !is.null(config) && grepl("\\.json$", config)) {
+  if (is.null(out) && !is.null(config) && grepl("\\.(json|ya?ml)$", config)) {
     lines <- withr::with_dir(path, readLines(config, warn = FALSE, encoding = "UTF-8"))
     text <- paste(lines, collapse = "\n")
-    found <- regmatches(text, regexec('"out"\\s*:\\s*"([^"\\\\]+)"', text, perl = TRUE))[[1]]
+    pattern <- if (grepl("json$", config)) {
+      '"out"\\s*:\\s*"([^"\\\\]+)"'
+    } else {
+      '(?m)^out:[ \\t]+["\']?([^"\'#\\n]*[^"\'#\\s])'
+    }
+    found <- regmatches(text, regexec(pattern, text, perl = TRUE))[[1]]
     if (length(found)) out <- found[[2]]
   }
   if (is.null(out)) out <- "dist"

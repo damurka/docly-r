@@ -7,5 +7,5 @@
 ^docly$
 ^dist$
 ^_site$
-^_pkgdown\.yml$
+^_docly\.yml$
 ^vignettes/articles$

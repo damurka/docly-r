@@ -31,3 +31,10 @@ local_no_docly <- function(env = parent.frame()) {
     .local_envir = env
   )
 }
+
+# _docly.yml, and the check of its groups, came in 0.6.2.
+skip_if_no_yml <- function() {
+  skip_if_not(docly_is_installed())
+  version <- package_version(binary_version(find_docly()), strict = FALSE)
+  skip_if(is.na(version) || version < "0.6.2", "Docly is older than 0.6.2")
+}

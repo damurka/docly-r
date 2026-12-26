@@ -11,13 +11,10 @@ Your README is the home page, and that's enough for many packages. For more, wri
 :::steps
 ### Name a folder for your pages
 
-In `docly/docly.config.json`, which `init_site()` makes:
+In `_docly.yml`, which `init_site()` makes:
 
-```json
-{
-  "rPackage": "..",
-  "guides": "guides"
-}
+```yaml
+guides: docly/guides
 ```
 
 ### Write the page

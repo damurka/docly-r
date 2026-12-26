@@ -8,7 +8,7 @@ Without any settings, your functions are in one list. With more than about ten, 
 
 ## Group your functions
 
-Add a `_pkgdown.yml` file to your package. If you already have one, docly reads it.
+Add `reference` to your `_docly.yml`. If you have no such file, run `init_site()`.
 
 ```yaml
 reference:
@@ -28,6 +28,11 @@ Each group gets a heading in the sidebar and on the Reference page. This site's 
 - **Order:** pages are in the order you list them.
 - **Leave one out:** put `-` before it, like `-plot_old`.
 - **Forgot one?** Help pages in no group are listed under "Other".
+- **Wrote a name wrong?** You get a warning when you build.
+
+:::tip Do you have a `_pkgdown.yml`?
+Keep it. docly uses its `reference` and `articles` when `_docly.yml` has none.
+:::
 
 ## Pick several at once
 

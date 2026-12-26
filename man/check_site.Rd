@@ -29,9 +29,8 @@ vignettes isn't run.
 \section{What is checked}{
 
 \itemize{
-\item \code{"pkgdown"}: \verb{_pkgdown.yml} can be read, and names help pages and vignettes
-that exist. The full check needs the 'pkgdown' package. It stops at the
-first problem, so run \code{check_site()} again after you fix it.
+\item \code{"settings"}: the groups in \verb{_docly.yml} or \verb{_pkgdown.yml} name help pages
+and vignettes that exist, and the file can be read.
 \item \code{"rd"}: the \code{.Rd} files in \verb{man/}, with \code{\link[tools:checkRd]{tools::checkRd()}}.
 \item \code{"link"}: links that lead nowhere. After the first 30, only their number is
 given.
