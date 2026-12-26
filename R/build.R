@@ -23,6 +23,13 @@
 #' * A vignette with a knitted `.md` file of your own beside it isn't run: that
 #'   file is used.
 #'
+#' @section Examples:
+#' The examples of your help pages are run in the same way, so that the site
+#' shows what they give. As in `R CMD check`, code in `\dontrun{}` isn't run, and
+#' code in `\dontshow{}` is run but not shown. The examples in `\donttest{}` are
+#' run. When an example fails, you get a warning, and its page shows only the
+#' code.
+#'
 #' @section Options:
 #' Name an option of Docly in `...`, with `_` in place of `-`. A path is
 #' relative to `path`. These are the most useful:
@@ -45,6 +52,8 @@
 #'   [preview_site()]. `NA`, the default, does so in an interactive session.
 #' @param knit Run the code in the vignettes, to show its results? Use `FALSE`
 #'   for a faster build that shows only the code.
+#' @param examples Run the examples of the help pages, to show their results? Use
+#'   `FALSE` when they are slow, or need something that isn't there.
 #' @param ... Options for Docly. See below.
 #' @return The folder with the site, invisibly.
 #' @seealso [build_reference()] and the others to build one part,
@@ -64,16 +73,16 @@
 #' list.files(site)
 #'
 #' unlink(pkg, recursive = TRUE)
-build_site <- function(path = ".", preview = NA, knit = TRUE, ...) {
+build_site <- function(path = ".", preview = NA, knit = TRUE, examples = TRUE, ...) {
   if (!is.logical(preview) || length(preview) != 1) {
     abort("{.arg preview} must be {.code TRUE}, {.code FALSE} or {.code NA}.")
   }
   path <- check_path(path)
-  built <- run_build(path, list(...), knit)
+  built <- run_build(path, list(...), knit_what(knit, examples))
   report(built)
   cli::cli_alert_success("Wrote {built$pages} page{?s} to {.path {built$out}}")
   if (is.na(preview)) preview <- interactive()
-  if (preview) preview_site(path, knit = knit, ...)
+  if (preview) preview_site(path, knit = knit, examples = examples, ...)
   invisible(built$out)
 }
 
@@ -111,14 +120,14 @@ NULL
 
 #' @rdname build_parts
 #' @export
-build_reference <- function(path = ".", ...) {
-  build_part(path, "reference", "No help pages were found in {.path man}.", list(...))
+build_reference <- function(path = ".", examples = TRUE, ...) {
+  build_part(path, "reference", "No help pages were found in {.path man}.", list(...), knit_what(FALSE, examples))
 }
 
 #' @rdname build_parts
 #' @export
 build_articles <- function(path = ".", knit = TRUE, ...) {
-  build_part(path, "articles", "No vignettes were found in {.path vignettes}.", list(...), knit)
+  build_part(path, "articles", "No vignettes were found in {.path vignettes}.", list(...), knit_what(knit, FALSE))
 }
 
 #' @rdname build_parts
@@ -133,24 +142,24 @@ build_news <- function(path = ".", ...) {
   build_part(path, "changelog", "There is no {.path NEWS.md}.", list(...))
 }
 
-run_build <- function(path, options, knit = FALSE) {
+run_build <- function(path, options, knit = NULL) {
   check_docly()
-  if (check_flag(knit)) options <- with_knitted(path, options, "build")
+  options <- with_knitted(path, options, "build", knit)
   result <- run_docly(site_args("build", path, options), path)
   if (result$status != 0) stop_with("Docly couldn't build the site.", failure(result))
   built <- read_output(result)
   # Knitting has already said which vignettes have no results, and why.
-  if (knit) built$notes <- without_knit_note(built$notes)
+  if ("vignettes" %in% knit) built$notes <- without_knit_note(built$notes)
   built
 }
 
 without_knit_note <- function(notes) notes[!grepl("Docly doesn't run R", notes, fixed = TRUE)]
 
-check_flag <- function(knit) {
-  if (!is.logical(knit) || length(knit) != 1 || is.na(knit)) {
-    abort("{.arg knit} must be {.code TRUE} or {.code FALSE}.")
+check_flag <- function(flag, name = deparse(substitute(flag))) {
+  if (!is.logical(flag) || length(flag) != 1 || is.na(flag)) {
+    abort("{.arg {name}} must be {.code TRUE} or {.code FALSE}.")
   }
-  knit
+  flag
 }
 
 report <- function(built) {
@@ -163,16 +172,14 @@ report <- function(built) {
 
 # Every page's menu lists the whole site, so all of it is built, elsewhere, and
 # only the asked part is kept.
-build_part <- function(path, part, none, options, knit = FALSE) {
+build_part <- function(path, part, none, options, knit = NULL) {
   path <- check_path(path)
   out <- output_folder(path, options)
-  if (check_flag(knit)) {
-    check_docly()
-    options <- with_knitted(path, options, "build")
-  }
+  check_docly()
+  options <- with_knitted(path, options, "build", knit)
   options$out <- withr::local_tempdir("docly-site-")
   built <- run_build(path, options)
-  if (knit) built$notes <- without_knit_note(built$notes)
+  if (length(knit)) built$notes <- without_knit_note(built$notes)
 
   page <- find_page(options$out, part)
   if (is.null(page)) abort(none)

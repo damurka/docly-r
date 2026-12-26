@@ -8,7 +8,7 @@
 \alias{build_news}
 \title{Build one part of a site}
 \usage{
-build_reference(path = ".", ...)
+build_reference(path = ".", examples = TRUE, ...)
 
 build_articles(path = ".", knit = TRUE, ...)
 
@@ -18,6 +18,9 @@ build_news(path = ".", ...)
 }
 \arguments{
 \item{path}{The folder of the package or project.}
+
+\item{examples}{Run the examples of the help pages, to show their results? Use
+\code{FALSE} when they are slow, or need something that isn't there.}
 
 \item{...}{Options for Docly, as in \code{\link[=build_site]{build_site()}}. Use the same ones.}
 

@@ -19,6 +19,8 @@ helpLinks:
     url: https://github.com/damurka/docly-r/issues
   - text: Every setting
     url: https://docly.damurka.com/configure/options/
+  - text: Docly for JavaScript and .NET
+    url: https://docly.damurka.com/get-started/about/#where-to-find-it
 
 reference:
   - title: Build a site

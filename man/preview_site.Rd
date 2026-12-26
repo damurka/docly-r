@@ -5,7 +5,7 @@
 \alias{stop_preview}
 \title{Preview a site while you write}
 \usage{
-preview_site(path = ".", port = NULL, knit = TRUE, ...)
+preview_site(path = ".", port = NULL, knit = TRUE, examples = TRUE, ...)
 
 stop_preview()
 }
@@ -16,6 +16,9 @@ stop_preview()
 
 \item{knit}{Run the code in the vignettes, to show its results? Use \code{FALSE}
 for a faster build that shows only the code.}
+
+\item{examples}{Run the examples of the help pages, to show their results? Use
+\code{FALSE} when they are slow, or need something that isn't there.}
 
 \item{...}{Options for Docly, as in \code{\link[=build_site]{build_site()}}.}
 }
@@ -31,7 +34,8 @@ you can go on using R.
 }
 \details{
 A vignette is knitted again when you save it, and all of them when you save the
-package's code. The page then reloads by itself. If the code fails, the page
+package's code. The examples of a help page are run again in the same way. The
+page then reloads by itself. If the code fails, the page
 shows the error.
 
 The preview stops when you close R, when you start another one for the same

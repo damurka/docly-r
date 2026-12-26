@@ -4,7 +4,7 @@
 \alias{build_site}
 \title{Build a documentation site}
 \usage{
-build_site(path = ".", preview = NA, knit = TRUE, ...)
+build_site(path = ".", preview = NA, knit = TRUE, examples = TRUE, ...)
 }
 \arguments{
 \item{path}{The folder of the package or project.}
@@ -14,6 +14,9 @@ build_site(path = ".", preview = NA, knit = TRUE, ...)
 
 \item{knit}{Run the code in the vignettes, to show its results? Use \code{FALSE}
 for a faster build that shows only the code.}
+
+\item{examples}{Run the examples of the help pages, to show their results? Use
+\code{FALSE} when they are slow, or need something that isn't there.}
 
 \item{...}{Options for Docly. See below.}
 }
@@ -46,6 +49,15 @@ without results.
 \item A vignette with a knitted \code{.md} file of your own beside it isn't run: that
 file is used.
 }
+}
+
+\section{Examples}{
+
+The examples of your help pages are run in the same way, so that the site
+shows what they give. As in \verb{R CMD check}, code in \verb{\dontrun{}} isn't run, and
+code in \verb{\dontshow{}} is run but not shown. The examples in \verb{\donttest{}} are
+run. When an example fails, you get a warning, and its page shows only the
+code.
 }
 
 \section{Options}{

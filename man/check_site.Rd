@@ -24,7 +24,7 @@ none. Its columns are:
 \description{
 Checks the files a site is made from, and builds the site in a temporary
 folder to follow its links. Your files aren't changed, and the code in your
-vignettes isn't run.
+vignettes and examples isn't run.
 }
 \section{What is checked}{
 

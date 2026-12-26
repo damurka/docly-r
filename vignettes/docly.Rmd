@@ -61,11 +61,12 @@ stop_preview()
 
 ## Results and plots
 
-`build_site()` runs the code in your vignettes, so readers see its results and
-plots. For a faster build that shows only the code:
+`build_site()` runs the code in your vignettes and the examples of your help
+pages, so readers see the results and plots. For a faster build that shows only
+the code:
 
 ```{r}
-build_site(knit = FALSE)
+build_site(knit = FALSE, examples = FALSE)
 ```
 
 [See a vignette with its results](https://docly-r.damurka.com/articles/results/).

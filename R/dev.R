@@ -5,7 +5,8 @@
 #' you can go on using R.
 #'
 #' A vignette is knitted again when you save it, and all of them when you save the
-#' package's code. The page then reloads by itself. If the code fails, the page
+#' package's code. The examples of a help page are run again in the same way. The
+#' page then reloads by itself. If the code fails, the page
 #' shows the error.
 #'
 #' The preview stops when you close R, when you start another one for the same
@@ -25,9 +26,10 @@
 #' # When you are done
 #' site$kill()
 #' }
-preview_site <- function(path = ".", port = NULL, knit = TRUE, ...) {
+preview_site <- function(path = ".", port = NULL, knit = TRUE, examples = TRUE, ...) {
   path <- check_path(path)
   options <- list(...)
+  what <- knit_what(knit, examples)
   if (!is.null(port)) {
     if (!is.numeric(port) || length(port) != 1 || is.na(port) || port != round(port) || port < 1 || port > 65535) {
       abort("{.arg port} must be a whole number from 1 to 65535.")
@@ -36,7 +38,7 @@ preview_site <- function(path = ".", port = NULL, knit = TRUE, ...) {
   }
   binary <- check_docly()
   stop_previews(path)
-  if (check_flag(knit)) options <- with_knitted(path, options, "preview")
+  options <- with_knitted(path, options, "preview", what)
 
   args <- site_args("dev", path, options)
   check_reads(binary, args)
@@ -48,7 +50,7 @@ preview_site <- function(path = ".", port = NULL, knit = TRUE, ...) {
   ))
   url <- wait_for_url(process, log)
   # Kept here too: processx stops a process that nothing refers to.
-  previews[[path]] <- list(server = process, watcher = watch_package(path, list(...), options, process))
+  previews[[path]] <- list(server = process, watcher = watch_package(path, list(...), options, process, what))
 
   for (note in preview_notes(log)) cli::cli_alert_warning("{note}")
   cli::cli_alert_success("Preview at {.url {url}}")
@@ -70,12 +72,12 @@ stop_preview <- function() {
 }
 
 # Keeps the knitted copy up to date, when there is one.
-watch_package <- function(path, given, options, server) {
+watch_package <- function(path, given, options, server, what) {
   if (identical(given$r_package, options$r_package)) return(NULL)
   package <- if (is.null(given$r_package)) path else absolute_path(given$r_package, path)
   start_watcher(
     normalizePath(package, winslash = "/"), dirname(options$r_package),
-    output_folder(path, given), server
+    output_folder(path, given), server, what
   )
 }
 

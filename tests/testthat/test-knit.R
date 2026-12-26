@@ -156,3 +156,100 @@ test_that("a preview knits again after a save", {
   watcher$wait(15000)
   expect_false(watcher$is_alive())
 })
+
+rd <- function(name, examples, ...) {
+  c(paste0("\\name{", name, "}"), paste0("\\title{", name, "}"), ..., "\\examples{", examples, "}")
+}
+
+test_that("the examples of help pages give their results", {
+  skip_if_not_installed("knitr")
+  path <- local_package(list(
+    "man/add.Rd" = rd("add", c(
+      "\\dontshow{secret <- 40}", "secret + 2", "plot(1)",
+      "\\dontrun{stop('never')}", "\\donttest{", "\"50\\%\"", "}"
+    )),
+    "man/when.Rd" = rd("when", c(
+      "\\dontshow{if (1 > 2) withAutoprint(\\{ # examplesIf}", "stop('not now')", "\\dontshow{\\}) # examplesIf}", "8 * 8"
+    )),
+    "man/quiet.Rd" = rd("quiet", "\\dontrun{stop('no')}"),
+    "man/hidden.Rd" = rd("hidden", "1", "\\keyword{internal}"),
+    "man/none.Rd" = c("\\name{none}", "\\title{None}")
+  ))
+  expect_setequal(examples_to_run(path), paste0("man/", c("add", "when", "quiet"), ".Rd"))
+  before <- list.files(path, recursive = TRUE)
+  result <- update(path)
+  expect_length(result$failed, 0)
+  expect_equal(list.files(path, recursive = TRUE), before)
+
+  add <- readLines(file.path(result$copy, "man/add.md"))
+  expect_true(all(c("## [1] 42", '## [1] "50%"', "stop('never')") %in% add))
+  expect_false(any(grepl("dontshow|<- 40|Error", add)))
+  expect_true(any(grepl("examples/add-.*png", add)))
+  expect_length(list.files(file.path(result$copy, "man/examples")), 1)
+  when <- readLines(file.path(result$copy, "man/when.md"))
+  expect_true(all(c("stop('not now')", "## [1] 64") %in% when))
+  expect_false(any(grepl("examplesIf|docly_if", when)))
+  expect_equal(file.size(file.path(result$copy, "man/quiet.md")), 0)
+})
+
+test_that("an example that fails, or stops R, leaves the others alone", {
+  skip_if_not_installed("knitr")
+  path <- local_package(list(
+    "man/add.Rd" = rd("add", "stop('no {luck}')"),
+    "man/bye.Rd" = rd("bye", "quit(status = 3)"),
+    "man/fine.Rd" = rd("fine", c("6 * 7", "file.path(tempdir(), 'a')"))
+  ))
+  result <- update(path)
+  expect_setequal(names(result$failed), c("man/add.Rd", "man/bye.Rd"))
+  expect_match(result$failed[["man/add.Rd"]], "no {luck}", fixed = TRUE)
+  expect_match(result$failed[["man/bye.Rd"]], "R stopped")
+  expect_true(all(c("## [1] 42", '## [1] "/tmp/Rtmp/a"') %in% gsub("\\\\+", "/", readLines(file.path(result$copy, "man/fine.md")))))
+  expect_false(any(file.exists(file.path(result$copy, c("man/add.md", "man/bye.md")))))
+  expect_true("no luck" %in% with_error("man/add.Rd", "no luck"))
+})
+
+test_that("only the help pages that changed run again, and only when asked", {
+  skip_if_not_installed("knitr")
+  path <- local_package(list("man/add.Rd" = rd("add", "6 * 7"), "man/sum.Rd" = rd("sum", "8 * 8")))
+  ran <- character()
+  real <- run_examples
+  local_mocked_bindings(run_examples = function(package, files) {
+    ran <<- c(ran, files)
+    real(package, files)
+  })
+  copy <- update(path, what = "vignettes")$copy
+  expect_length(ran, 0)
+  update(path)
+  expect_setequal(ran, c("man/add.Rd", "man/sum.Rd"))
+  ran <- character()
+  update(path)
+  expect_length(ran, 0)
+
+  writeLines(rd("add", "100 + 23"), file.path(path, "man/add.Rd"))
+  update(path)
+  expect_equal(ran, "man/add.Rd")
+  expect_true("## [1] 123" %in% readLines(file.path(copy, "man/add.md")))
+
+  # Not asked for: the results go, and come back later.
+  update(path, what = "vignettes")
+  expect_false(file.exists(file.path(copy, "man/add.md")))
+  update(path)
+  expect_true(file.exists(file.path(copy, "man/add.md")))
+
+  # No examples any more
+  writeLines(c("\\name{add}", "\\title{Add}"), file.path(path, "man/add.Rd"))
+  update(path)
+  expect_false(file.exists(file.path(copy, "man/add.md")))
+})
+
+test_that("the site shows the results of examples, unless told not to", {
+  skip_if_not(docly_is_installed())
+  skip_if_not_installed("knitr")
+  path <- local_package(list("man/add.Rd" = rd("add", c("6 * 7", "plot(1)"))))
+  out <- suppressMessages(build_site(path, preview = FALSE))
+  expect_match(read_page(out, "reference/add"), "[1] 42", fixed = TRUE)
+  expect_length(list.files(file.path(out, "man/examples"), "^add-.*png$"), 1)
+  out <- suppressMessages(build_site(path, preview = FALSE, examples = FALSE))
+  expect_no_match(read_page(out, "reference/add"), "[1] 42", fixed = TRUE)
+  expect_error(build_site(path, examples = NA), "examples")
+})

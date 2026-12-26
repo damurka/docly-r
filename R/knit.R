@@ -1,28 +1,35 @@
-# Docly shows a vignette's results when its knitted .md is beside it. To keep
-# those files out of the package, it is copied to a temporary folder, knitted
-# there, and the site is made from the copy. The copy is kept for the session, so
-# only what changed is knitted the next time.
+# Docly shows a vignette's results when its knitted .md is beside it, and those of
+# a help page's examples in the same way. To keep those files out of the package,
+# it is copied to a temporary folder, knitted there, and the site is made from
+# the copy. The copy is kept for the session, so only what changed is knitted the
+# next time.
 
-# The options for Docly, with the knitted copy as the package. `purpose` is
-# "build" or "preview": a preview updates its copy while you may be building.
-with_knitted <- function(path, options, purpose) {
+# The options for Docly, with the knitted copy as the package. `what` is
+# "vignettes", "examples", both or neither. `purpose` is "build" or "preview": a
+# preview updates its copy while you may be building.
+with_knitted <- function(path, options, purpose, what) {
   package <- options$r_package
   package <- if (is.null(package)) path else absolute_path(package, path)
-  if (!is_r_package(package) || !length(vignettes_to_knit(package))) return(options)
+  if (!is_r_package(package) || !length(unlist(to_knit(package)[what]))) return(options)
   if (!requireNamespace("knitr", quietly = TRUE)) {
-    cli::cli_alert_info("Install {.pkg knitr} to show the results of the code in your vignettes.")
+    cli::cli_alert_info("Install {.pkg knitr} to show the results of the code in your vignettes and examples.")
     return(options)
   }
   package <- normalizePath(package, winslash = "/")
   folder <- copy_folder(package, purpose)
   if (purpose == "preview" && !dir.exists(folder)) start_from_build(package, folder)
 
-  failed <- update_copy(package, folder, skip = output_folder(path, options), say = TRUE)
+  failed <- update_copy(package, folder, skip = output_folder(path, options), say = TRUE, what = what)
   for (file in names(failed)) {
     cli::cli_alert_warning("{.path {file}} couldn't be knitted, so its code is shown without results: {failed[[file]]}")
   }
   options$r_package <- file.path(folder, "package")
   options
+}
+
+# What the arguments of build_site() and others ask for.
+knit_what <- function(knit, examples) {
+  c(if (check_flag(knit)) "vignettes", if (check_flag(examples)) "examples")
 }
 
 copy_folder <- function(package, purpose) {
@@ -45,7 +52,24 @@ vignettes_to_knit <- function(package) {
   files[!file.exists(file.path(package, as_md(files)))]
 }
 
+# Help pages with examples, but for internal ones, which aren't on the site.
+examples_to_run <- function(package) {
+  files <- list.files(file.path(package, "man"), "\\.[Rr]d$")
+  files <- if (length(files)) file.path("man", files) else character()
+  files <- files[!file.exists(file.path(package, as_md(files)))]
+  Filter(function(file) {
+    lines <- readLines(file.path(package, file), warn = FALSE)
+    any(grepl("^\\\\examples\\s*\\{", lines, useBytes = TRUE)) &&
+      !any(grepl("^\\\\keyword\\{\\s*internal\\s*\\}", lines, useBytes = TRUE))
+  }, files)
+}
+
+to_knit <- function(package) {
+  list(vignettes = vignettes_to_knit(package), examples = examples_to_run(package))
+}
+
 as_md <- function(files) sub("\\.\\w+$", ".md", files)
+as_error <- function(files) sub("\\.\\w+$", ".error", files)
 
 # Every file of the package, with what tells whether it changed.
 package_files <- function(package, skip = NULL) {
@@ -65,60 +89,109 @@ package_files <- function(package, skip = NULL) {
   stats::setNames(paste(as.numeric(info$mtime), info$size), files)
 }
 
-# Brings the copy up to date and knits what needs it. Returns the vignettes that
-# failed, with their errors. `explain` also puts the error on the page.
-update_copy <- function(package, folder, skip = NULL, explain = FALSE, say = FALSE) {
+# Brings the copy up to date and knits what needs it. Returns what failed, with
+# the errors. `explain` also puts the error on the page.
+update_copy <- function(package, folder, skip = NULL, explain = FALSE, say = FALSE,
+                        what = c("vignettes", "examples")) {
   copy <- file.path(folder, "package")
   state_file <- file.path(folder, "state.rds")
-  state <- if (file.exists(state_file)) readRDS(state_file) else list(files = character(), failed = list())
+  state <- if (file.exists(state_file)) {
+    readRDS(state_file)
+  } else {
+    list(files = character(), failed = list(), stale = character())
+  }
 
   files <- package_files(package, skip)
   changed <- names(files)[is.na(match(paste(names(files), files), paste(names(state$files), state$files)))]
   removed <- setdiff(names(state$files), names(files))
-  if (length(state$files) && !length(changed) && !length(removed) && (explain || !length(state$failed))) {
-    return(state$failed)
+  sources <- to_knit(package)
+  all <- unlist(sources, use.names = FALSE)
+  wanted <- unlist(sources[what], use.names = FALSE)
+  # Results that weren't asked for this time.
+  extra <- setdiff(all, c(wanted, state$stale))
+  again <- if (!explain) intersect(names(state$failed), wanted)
+  if (length(state$files) && !length(c(changed, removed, extra, again, intersect(wanted, state$stale)))) {
+    return(state$failed[intersect(names(state$failed), wanted)])
   }
 
-  sources <- grepl("^vignettes/.*\\.([Rr]md|qmd)$", removed)
-  unlink(file.path(copy, c(removed, as_md(removed[sources]))))
+  # What was knitted from a file goes with it, but not an .md of your own.
+  old <- grep("^(vignettes/.*\\.([Rr]md|qmd)|man/.*\\.[Rr]d)$", c(changed, removed, extra), value = TRUE)
+  old <- as_md(old)
+  unlink(file.path(copy, c(removed, old[!file.exists(file.path(package, old))])))
   for (target in unique(dirname(file.path(copy, changed)))) {
     dir.create(target, recursive = TRUE, showWarnings = FALSE)
   }
   file.copy(file.path(package, changed), file.path(copy, changed), overwrite = TRUE, copy.date = TRUE)
 
-  vignettes <- vignettes_to_knit(package)
-  # A vignette can use the package's code and data, and the files beside it.
-  shared <- setdiff(c(changed, removed), vignettes)
-  if (any(grepl("^((R|src|data|inst|vignettes)/|(DESCRIPTION|NAMESPACE)$)", shared))) {
-    todo <- vignettes
-  } else {
-    todo <- intersect(vignettes, c(changed, names(state$failed)))
+  # Both use the package's code and data. A vignette can use the files beside it.
+  shared <- setdiff(c(changed, removed), all)
+  code <- any(grepl("^((R|src|data|inst)/|(DESCRIPTION|NAMESPACE)$)", shared))
+  beside <- any(grepl("^vignettes/", shared))
+  stale <- c(state$stale, changed, extra, if (code) all, if (beside) sources$vignettes)
+  todo <- intersect(wanted, c(stale, names(state$failed)))
+
+  vignettes <- intersect(todo, sources$vignettes)
+  errors <- lapply(stats::setNames(vignettes, vignettes), function(file) {
+    if (say) cli::cli_alert_info("Knitting {.path {file}}")
+    knit_vignette(copy, file)
+  })
+  examples <- intersect(todo, sources$examples)
+  if (say && length(examples)) cli::cli_alert_info("Running the examples of {length(examples)} help page{?s}")
+  errors <- c(errors, run_examples(copy, examples))
+  errors <- errors[lengths(errors) > 0]
+  for (file in names(errors)) {
+    md <- file.path(copy, as_md(file))
+    if (explain) write_lines(with_error(file.path(copy, file), errors[[file]]), md) else unlink(md)
   }
 
-  failed <- state$failed[setdiff(intersect(names(state$failed), vignettes), todo)]
-  for (file in todo) {
-    if (say) cli::cli_alert_info("Knitting {.path {file}}")
-    error <- knit_vignette(copy, file)
-    if (is.null(error)) next
-    failed[[file]] <- error
-    md <- file.path(copy, as_md(file))
-    if (explain) write_lines(with_error(file.path(copy, file), error), md) else unlink(md)
-  }
-  saveRDS(list(files = files, failed = failed), state_file)
-  failed
+  failed <- c(state$failed[setdiff(intersect(names(state$failed), all), todo)], errors)
+  saveRDS(list(files = files, failed = failed, stale = setdiff(intersect(all, stale), todo)), state_file)
+  failed[intersect(names(failed), wanted)]
+}
+
+run_knitr <- function(package, files) {
+  unlink(file.path(package, c(as_md(files), as_error(files))))
+  processx::run(
+    file.path(R.home("bin"), "Rscript"),
+    c("--no-init-file", system.file("knit.R", package = "docly"), package, files),
+    env = r_environment(), error_on_status = FALSE, encoding = "UTF-8"
+  )
 }
 
 # The error's text, or NULL when all went well.
 knit_vignette <- function(package, file) {
-  result <- processx::run(
-    file.path(R.home("bin"), "Rscript"),
-    c("--no-init-file", system.file("knit.R", package = "docly"), package, file),
-    env = r_environment(), error_on_status = FALSE, encoding = "UTF-8"
-  )
-  if (result$status == 0) return(NULL)
-  lines <- output_lines(result$stderr)
-  start <- match("docly-knit-error:", lines)
-  one_line(if (is.na(start)) utils::tail(lines, 5) else lines[-seq_len(start)])
+  result <- run_knitr(package, file)
+  knit_error(package, file, result)
+}
+
+knit_error <- function(package, file, result) {
+  error <- file.path(package, as_error(file))
+  if (file.exists(error)) {
+    on.exit(unlink(error))
+    return(one_line(readLines(error, warn = FALSE, encoding = "UTF-8")))
+  }
+  if (file.exists(file.path(package, as_md(file)))) return(NULL)
+  # R itself stopped.
+  one_line(c("R stopped.", utils::tail(output_lines(result$stderr), 5)))
+}
+
+# Runs the examples of help pages in one R process, because starting it and
+# loading the package takes longest. Returns the errors.
+run_examples <- function(package, files) {
+  errors <- list()
+  while (length(files)) {
+    # A command can only be so long on Windows.
+    batch <- utils::head(files, 100)
+    result <- run_knitr(package, batch)
+    done <- file.exists(file.path(package, as_md(batch))) | file.exists(file.path(package, as_error(batch)))
+    # When an example stops R, the pages after it still have their turn.
+    count <- if (all(done)) length(batch) else which(!done)[[1]]
+    for (file in batch[seq_len(count)]) errors[[file]] <- knit_error(package, file, result)
+    files <- files[-seq_len(count)]
+  }
+  pages <- file.path(package, as_md(names(errors)))
+  unlink(pages)
+  errors
 }
 
 # R CMD check sets R_TESTS, which stops other R processes from starting.
@@ -126,8 +199,12 @@ r_environment <- function() {
   c("current", R_LIBS = paste(.libPaths(), collapse = .Platform$path.sep), R_TESTS = "")
 }
 
-# The vignette as it is, with the error under its header.
+# The vignette as it is, with the error under its header. For a help page this is
+# only the error: the page has the code already.
 with_error <- function(file, error) {
+  if (grepl("\\.[Rr]d$", file)) {
+    return(c(":::danger These examples couldn't be run", "```text", error, "```", ":::"))
+  }
   lines <- readLines(file, warn = FALSE, encoding = "UTF-8")
   marks <- grep("^---\\s*$", lines)
   header <- if (length(marks) > 1 && marks[[1]] == 1) seq_len(marks[[2]]) else integer()
@@ -136,11 +213,11 @@ with_error <- function(file, error) {
 }
 
 # Runs beside a preview, until the server with this process ID stops.
-start_watcher <- function(package, folder, skip, server) {
+start_watcher <- function(package, folder, skip, server, what) {
   handle <- server$as_ps_handle()
   arguments <- file.path(folder, "watch.rds")
   saveRDS(list(
-    package = package, folder = folder, skip = skip,
+    package = package, folder = folder, skip = skip, what = what,
     pid = ps::ps_pid(handle), started = ps::ps_create_time(handle)
   ), arguments)
   home <- getNamespaceInfo("docly", "path")
@@ -163,6 +240,6 @@ watch_copy <- function(arguments) {
     running <- tryCatch(ps::ps_is_running(ps::ps_handle(this$pid, this$started)), error = function(e) FALSE)
     if (!running) break
     # A file can be missing for a moment while an editor saves it.
-    try(update_copy(this$package, this$folder, this$skip, explain = TRUE), silent = TRUE)
+    try(update_copy(this$package, this$folder, this$skip, explain = TRUE, what = this$what), silent = TRUE)
   }
 }

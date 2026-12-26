@@ -1,6 +1,6 @@
 ---
 title: "Results and plots"
-description: "Your vignettes run when the site is built, so readers see what the code does."
+description: "Your vignettes and examples run when the site is built, so readers see what the code does."
 output: rmarkdown::html_vignette
 ---
 
@@ -31,6 +31,26 @@ abline(lm(mpg ~ wt, data = mtcars), col = "#d9480f", lwd = 2)
 knitr::kable(head(mtcars[, 1:5], 4))
 ```
 
+Tables made as HTML work too, such as those of `kable(format = "html")` and the gt package:
+
+```{r}
+knitr::kable(head(mtcars[, 1:3], 2), format = "html", caption = "Two cars")
+```
+
+They get the look of your site, so colours you gave to single cells are left out.
+
+## Examples in help pages
+
+The examples of your functions run as well. [`init_site()`](https://docly-r.damurka.com/reference/init_site.html) has one.
+
+| In your examples | On the site |
+|---|---|
+| Ordinary code | Runs, and its result is shown |
+| `\donttest{}` | Runs, and its result is shown |
+| `\dontrun{}` | Shown, but doesn't run |
+| `\dontshow{}` | Runs, but isn't shown |
+| `@examplesIf` | Runs when the condition is true, and is always shown |
+
 ## Values in your text
 
 The average car in this data goes `r round(mean(mtcars$mpg), 1)` miles on a gallon. R worked out that number.
@@ -44,16 +64,17 @@ The average car in this data goes `r round(mean(mtcars$mpg), 1)` miles on a gall
 ## Skip it for a faster build
 
 ```{r, eval = FALSE}
-build_site(knit = FALSE)
+build_site(knit = FALSE)      # not the vignettes
+build_site(examples = FALSE)  # not the examples of help pages
 ```
 
 The site then shows only the code.
 
-## When a vignette can't run
+## When something can't run
 
-You get a warning with the error, and the site shows the vignette's code without results.
+You get a warning with the error, and the site shows the code without results.
 
-Does it need a password or a server? Knit it yourself, and keep the `.md` file beside it. Docly uses that file and doesn't run the vignette:
+Does a vignette need a password or a server? Knit it yourself, and keep the `.md` file beside it. Docly uses that file and doesn't run the vignette:
 
 ```{r, eval = FALSE}
 withr::with_dir("vignettes", knitr::knit("getting-started.Rmd"))
@@ -62,4 +83,4 @@ withr::with_dir("vignettes", knitr::knit("getting-started.Rmd"))
 ## Good to know
 
 - An interactive table or map becomes a still picture.
-- Examples in help pages don't run. The site shows their code.
+- Examples run in an empty temporary folder, so files they write don't end up in your package.
