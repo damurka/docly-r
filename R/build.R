@@ -30,6 +30,12 @@
 #' run. When an example fails, you get a warning, and its page shows only the
 #' code.
 #'
+#' @section CRAN:
+#' When your package is on CRAN, the site's About page links to it there. To find
+#' out, a build asks cran.r-project.org for the package of that name, and compares
+#' its web and email addresses with yours. Without internet, there is no link. To
+#' turn this off, use `options(docly.cran = FALSE)`.
+#'
 #' @section Options:
 #' Name an option of Docly in `...`, with `_` in place of `-`. A path is
 #' relative to `path`. These are the most useful:

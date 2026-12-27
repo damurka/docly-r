@@ -46,7 +46,7 @@ preview_site <- function(path = ".", port = NULL, knit = TRUE, examples = TRUE, 
   log <- tempfile("docly-preview-", fileext = ".log")
   process <- withr::with_dir(path, processx::process$new(
     binary, args,
-    stdout = log, stderr = "2>&1", cleanup = TRUE, cleanup_tree = TRUE
+    env = docly_environment(args, path), stdout = log, stderr = "2>&1", cleanup = TRUE, cleanup_tree = TRUE
   ))
   url <- wait_for_url(process, log)
   # Kept here too: processx stops a process that nothing refers to.

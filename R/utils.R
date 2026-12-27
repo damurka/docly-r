@@ -77,7 +77,10 @@ check_reads <- function(binary, args) {
 run_docly <- function(args, path = ".") {
   binary <- check_docly()
   check_reads(binary, args)
-  withr::with_dir(path, processx::run(binary, args, error_on_status = FALSE, encoding = "UTF-8"))
+  withr::with_dir(path, processx::run(
+    binary, args,
+    env = docly_environment(args, path), error_on_status = FALSE, encoding = "UTF-8"
+  ))
 }
 
 output_lines <- function(text) {
