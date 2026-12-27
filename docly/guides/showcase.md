@@ -4,7 +4,7 @@ description: Four R packages with a look of their own, and the CSS behind each o
 layout: landing
 ---
 
-These four sites are made with the same program, from the usual files of an R package. What sets them apart is a home page and one CSS file each.
+These four sites are made with the same program, from the usual files of an R package. What sets them apart is a home page and one CSS file each. khisr, cancerscreening and kpp2019 are moving to these designs, so their live sites may still have the old one.
 
 ## khisr: DHIS2 data in R
 
