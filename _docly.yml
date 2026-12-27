@@ -5,6 +5,7 @@ logoUrl: /logo.svg
 customCss: docly/theme.css
 guides: docly/guides
 publicDir: docly/public
+lastUpdated: true
 
 headerLinks:
   - text: Docly
