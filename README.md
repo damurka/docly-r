@@ -1,5 +1,7 @@
 # Docly for R
 
+[![R-universe version](https://damurka.r-universe.dev/docly/badges/version)](https://damurka.r-universe.dev/docly)
+
 Turn your R package into a documentation website, from the files it already has. The functions have the same names as in pkgdown, and the groups in your `_pkgdown.yml` are used. You don't need Node.js.
 
 ## Install
