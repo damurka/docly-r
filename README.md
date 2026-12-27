@@ -5,8 +5,10 @@ Turn your R package into a documentation website, from the files it already has.
 ## Install
 
 ```r
-# install.packages("pak")
-pak::pak("damurka/docly-r")
+install.packages("docly", repos = c(
+  "https://damurka.r-universe.dev",
+  "https://cloud.r-project.org"
+))
 
 # The program that makes the sites, once
 docly::install_docly()

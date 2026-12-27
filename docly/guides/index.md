@@ -21,8 +21,10 @@ Docly turns your help pages, vignettes, README and NEWS into a fast, searchable 
 :::steps
 ### Install it
 ```r
-# install.packages("pak")
-pak::pak("damurka/docly-r")
+install.packages("docly", repos = c(
+  "https://damurka.r-universe.dev",
+  "https://cloud.r-project.org"
+))
 
 # The program that makes the sites. You do this once.
 docly::install_docly()

@@ -19,7 +19,10 @@ install_docly()
 You may have an older version. Update both parts, then restart R:
 
 ```{r, eval = FALSE}
-pak::pak("damurka/docly-r")
+install.packages("docly", repos = c(
+  "https://damurka.r-universe.dev",
+  "https://cloud.r-project.org"
+))
 docly::install_docly(force = TRUE)
 ```
 
