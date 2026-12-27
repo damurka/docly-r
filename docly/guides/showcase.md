@@ -165,7 +165,7 @@ A tool is best shown, so its picture takes the full width, like a sheet of paper
 - **Its banner** Text in the middle, with the picture under it
 :::
 
-[See the package](https://github.com/damurka/quire-r)
+[Visit the site](https://quire-r.damurka.com)
 
 :::details See its CSS
 ```css title="docly/theme.css"
