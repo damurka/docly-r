@@ -87,6 +87,28 @@ Add `customCss: docly/theme.css` to `_docly.yml`, and make that file:
 
 Three colours are enough. Docly works out the rest from them, and the dark theme too. This site is made this way. See [its theme file](https://github.com/damurka/docly-r/blob/main/docly/theme.css).
 
+## Use a setting from Docly's documentation
+
+Every setting there works in `_docly.yml`. Its samples are often JSON, so write them as YAML:
+
+:::result
+```json title="In the documentation"
+{
+  "themePreset": "ocean",
+  "accentColor": "#0f766e",
+  "pageLinks": false
+}
+```
+@result
+```yaml title="In your _docly.yml"
+themePreset: ocean
+accentColor: "#0f766e"
+pageLinks: false
+```
+:::
+
+Leave out the braces, commas and quotes. Keep the quotes around a colour, because `#` starts a comment.
+
 ## More settings
 
 - [Themes, fonts and styles](https://docly.damurka.com/configure/themes/)

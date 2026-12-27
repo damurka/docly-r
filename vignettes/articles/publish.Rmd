@@ -66,6 +66,29 @@ jobs:
 Your site is at `https://<owner>.github.io/mypackage/`.
 :::
 
+## If your vignettes need a password
+
+Keep it as a secret, so it's never in your files:
+
+1. In your repository, open **Settings → Secrets and variables → Actions**, and add it, for example as `MY_KEY`.
+2. In the workflow, add it under `env`:
+
+```yaml
+    env:
+      GITHUB_PAT: ${{ github.token }}
+      MY_KEY: ${{ secrets.MY_KEY }}
+```
+
+Your vignette reads it with `Sys.getenv("MY_KEY")`.
+
+:::warning Results are public
+Everyone can read what your vignettes print. Don't print the password, or data that isn't yours to share.
+:::
+
+## Stop when something is broken
+
+Add `strict = TRUE` to `build_site()` in the workflow. A link that leads nowhere then stops it, and your old site stays up.
+
 ## With your own domain
 
 Leave out `base`, and name the domain in `_docly.yml`:

@@ -26,13 +26,13 @@ Your Docly site is in `dist`. Your pkgdown site stays in `docs`.
 |---|---|---|
 | Folder of the site | `docs` | `dist` |
 | Runs vignettes | Yes | Yes |
-| Runs examples | Yes | No |
+| Runs examples | Yes | Yes |
 | Look and links | `template` and `navbar` in `_pkgdown.yml` | `themePreset` and `headerLinks` in `_docly.yml` |
 | Interactive tables and maps | Yes | As a still picture |
 | Preview reloads when you save | No | Yes |
 | Can document a web API | No | Yes |
 
-If you need the results of examples or interactive widgets on the page, stay with pkgdown.
+If you need interactive widgets on the page, stay with pkgdown.
 
 ## Switch
 
@@ -58,12 +58,27 @@ check_site()
 
 ### Change your workflow
 
-Use the one in [Publish your site](publish.Rmd).
+1. Delete `.github/workflows/pkgdown.yaml`, so it no longer publishes the old site.
+2. Add the workflow in [Publish your site](publish.Rmd).
+3. In **Settings → Pages**, change **Source** from the `gh-pages` branch to **GitHub Actions**.
+
+Your own domain stays as it is. Once the new site is up, you can delete the `gh-pages` branch.
 :::
 
 ## Links to your old site
 
-Links in your README and vignettes to your old site's pages go to the matching new pages. The new pages have other addresses, so links from other websites need a redirect on your host.
+**In your README and vignettes**, they go to the matching new pages by themselves.
+
+**From other websites**, they need a redirect, because the new pages have other addresses. List the old ones in `_docly.yml`:
+
+```yaml
+redirects:
+  /reference/get_data.html: /reference/get-data
+  /articles/large-data.html: /articles/large-data
+  /news/index.html: /changelog
+```
+
+Copy each new address from your browser. If you use groups, the group is in it, as in `/reference/get-data/read-file`.
 
 ## If you load both packages
 

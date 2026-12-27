@@ -14,6 +14,17 @@ The R package and the program that makes the sites are separate. Install the pro
 install_docly()
 ```
 
+## Something in this guide doesn't work for you
+
+You may have an older version. Update both parts, then restart R:
+
+```{r, eval = FALSE}
+pak::pak("damurka/docly-r")
+docly::install_docly(force = TRUE)
+```
+
+[What changed in each version](https://docly.damurka.com/changelog/)
+
 ## The download is blocked
 
 Some networks don't allow downloads from GitHub. Use one of these:
