@@ -253,3 +253,16 @@ test_that("the site shows the results of examples, unless told not to", {
   expect_no_match(read_page(out, "reference/add"), "[1] 42", fixed = TRUE)
   expect_error(build_site(path, examples = NA), "examples")
 })
+
+test_that("a plot with alternative text has no made-up caption", {
+  skip_if_not_installed("knitr")
+  path <- local_package(list("vignettes/start.Rmd" = vignette("Start",
+    chunk("plot(1)", options = ", fig.alt=\"One dot\""),
+    chunk("plot(2)", options = ", fig.alt=\"Two\", fig.cap=\"A caption\"")
+  )))
+  suppressMessages(result <- knit_vignette(path, "vignettes/start.Rmd"))
+  text <- paste(readLines(file.path(path, "vignettes/start.md")), collapse = "\n")
+  expect_match(text, 'alt="One dot"', fixed = TRUE)
+  expect_no_match(text, "plot of chunk", fixed = TRUE)
+  expect_match(text, "A caption", fixed = TRUE)
+})

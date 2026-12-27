@@ -26,6 +26,14 @@ docly_run$hide_folder <- function(file) {
   writeLines(enc2utf8(lines), file, useBytes = TRUE)
 }
 
+# knitr gives a plot that has fig.alt but no fig.cap a caption of its own, such
+# as "plot of chunk unnamed-chunk-3", which means nothing to a reader.
+docly_run$drop_captions <- function(file) {
+  lines <- readLines(file, warn = FALSE, encoding = "UTF-8")
+  made_up <- grepl('^<p class="caption">plot of chunk .*</p>$', lines) & grepl("^<img src=", c("", lines[-length(lines)]))
+  if (any(made_up)) writeLines(enc2utf8(lines[!made_up]), file, useBytes = TRUE)
+}
+
 # Writes the Markdown, or the error, beside the file.
 docly_run$knit <- function(file, input, figures, envir) {
   stem <- docly_run$stem(file)
@@ -40,7 +48,10 @@ docly_run$knit <- function(file, input, figures, envir) {
     },
     error = conditionMessage
   )
-  if (is.null(failed)) docly_run$hide_folder(paste0(stem, ".md"))
+  if (is.null(failed)) {
+    docly_run$hide_folder(paste0(stem, ".md"))
+    docly_run$drop_captions(paste0(stem, ".md"))
+  }
   if (!is.null(failed)) writeLines(enc2utf8(failed), paste0(stem, ".error"), useBytes = TRUE)
 }
 
