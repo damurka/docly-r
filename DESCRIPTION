@@ -1,7 +1,7 @@
 Package: docly
 Title: Build Documentation Sites from R Packages, OpenAPI Documents and
     Markdown
-Version: 0.1.2
+Version: 0.1.3
 Authors@R:
     person("David", "Kariuki", , "hello@damurka.com", role = c("aut", "cre", "cph"))
 Description: Turns the help pages, vignettes, README and NEWS of an R package

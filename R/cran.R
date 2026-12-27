@@ -1,15 +1,17 @@
 # What Docly can't know from the package's files. DESCRIPTION doesn't say whether a
 # package is on CRAN, so it is looked up there: Docly then adds "View on CRAN" to
 # the About page, and the day of each release to the changelog. The third is the
-# package's folder in its repository, which a copy doesn't have. Older programs
-# ignore these.
+# package's folder in its repository, and the fourth the package that a copy is
+# of, where the dates of its pages are. Older programs ignore these.
 docly_environment <- function(args, path) {
   package <- sub("^--r-package=", "", grep("^--r-package=", args, value = TRUE))
   if (!length(package)) return(NULL)
   package <- absolute_path(package[[1]], path)
+  original <- copied_from(package)
   about <- c(
     if (is_on_cran(package)) c(DOCLY_ON_CRAN = "true", DOCLY_CRAN_RELEASES = cran_releases(package)),
-    DOCLY_SOURCE_FOLDER = source_folder(copied_from(package))
+    DOCLY_SOURCE_FOLDER = source_folder(original),
+    if (original != package) c(DOCLY_SOURCE_PACKAGE = original)
   )
   if (length(about)) c("current", about)
 }

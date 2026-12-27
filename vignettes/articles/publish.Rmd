@@ -89,6 +89,24 @@ Everyone can read what your vignettes print. Don't print the password, or data t
 
 Add `strict = TRUE` to `build_site()` in the workflow. A link that leads nowhere then stops it, and your old site stays up.
 
+## Show when each page changed
+
+1. Add this to `_docly.yml`:
+
+```yaml
+lastUpdated: true
+```
+
+2. Give the workflow your whole Git history, where the dates are:
+
+```yaml
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+```
+
+Each help page and vignette then ends with "Last updated" and a date. Search engines get the same dates from `sitemap.xml`, which needs `siteUrl` in `_docly.yml`.
+
 ## With your own domain
 
 Leave out `base`, and name the domain in `_docly.yml`:

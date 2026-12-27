@@ -96,3 +96,13 @@ test_that("the package's folder in its repository is known, also for a copy", {
   withr::defer(rm("a-copy", envir = copies))
   expect_equal(source_folder(copied_from("a-copy")), "packages/r")
 })
+
+test_that("a copy says which package it is of", {
+  local_cran(matrix(character(), 1, 0))
+  original <- local_package()
+  copy <- local_package()
+  expect_null(docly_environment("--r-package=.", original))
+  copies[[copy]] <- original
+  withr::defer(rm(list = copy, envir = copies))
+  expect_equal(docly_environment(paste0("--r-package=", copy), original), c("current", DOCLY_SOURCE_PACKAGE = original))
+})

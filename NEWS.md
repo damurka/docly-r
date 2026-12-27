@@ -1,3 +1,7 @@
+# docly 0.1.3
+
+* `lastUpdated: true` in `_docly.yml` shows when each help page, vignette and other page last changed, from Git. This needs Docly 0.6.8.
+
 # docly 0.1.2
 
 These need Docly 0.6.7.
