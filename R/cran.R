@@ -1,9 +1,28 @@
-# DESCRIPTION doesn't say whether a package is on CRAN, so it is looked up there.
-# Docly then adds "View on CRAN" to the About page. Older programs ignore this.
+# What Docly can't know from the package's files. DESCRIPTION doesn't say whether a
+# package is on CRAN, so it is looked up there: Docly then adds "View on CRAN" to
+# the About page, and the day of each release to the changelog. The third is the
+# package's folder in its repository, which a copy doesn't have. Older programs
+# ignore these.
 docly_environment <- function(args, path) {
   package <- sub("^--r-package=", "", grep("^--r-package=", args, value = TRUE))
   if (!length(package)) return(NULL)
-  if (is_on_cran(absolute_path(package[[1]], path))) c("current", DOCLY_ON_CRAN = "true")
+  package <- absolute_path(package[[1]], path)
+  about <- c(
+    if (is_on_cran(package)) c(DOCLY_ON_CRAN = "true", DOCLY_CRAN_RELEASES = cran_releases(package)),
+    DOCLY_SOURCE_FOLDER = source_folder(copied_from(package))
+  )
+  if (length(about)) c("current", about)
+}
+
+# The folder below the one with .git: "." when it is the same, and NULL without.
+source_folder <- function(package) {
+  package <- normalizePath(package, winslash = "/", mustWork = FALSE)
+  folder <- package
+  while (!file.exists(file.path(folder, ".git"))) {
+    if (dirname(folder) == folder) return(NULL)
+    folder <- dirname(folder)
+  }
+  if (folder == package) "." else substring(package, nchar(sub("/$", "", folder)) + 2)
 }
 
 # The answers for this session, so that each package is looked up once.
@@ -25,6 +44,36 @@ is_on_cran <- function(package) {
     on_cran[[key]] <- any(marks %in% package_marks(theirs))
   }
   on_cran[[key]]
+}
+
+# When CRAN had each version, as "1.0.0=2026-01-31,1.1.0=2026-03-01". NULL when
+# there is no changelog to put them in, or they can't be had.
+cran_releases <- function(package) {
+  if (!file.exists(file.path(package, "NEWS.md"))) return(NULL)
+  name <- read.dcf(file.path(package, "DESCRIPTION"), "Package")[[1]]
+  key <- paste("releases", name)
+  if (is.null(on_cran[[key]])) on_cran[[key]] <- read_timeline(cran_timeline(name))
+  on_cran[[key]]
+}
+
+# From {"timeline":{"1.0.0":"2026-01-31T10:00:00+00:00"}}
+read_timeline <- function(text) {
+  timeline <- regmatches(text, regexpr('"timeline":\\{[^}]*\\}', text))
+  found <- unlist(regmatches(timeline, gregexpr('"[0-9][0-9.-]*":"[0-9]{4}-[0-9]{2}-[0-9]{2}', timeline)))
+  if (length(found)) paste(gsub('"', "", sub('":"', "=", found)), collapse = ",")
+}
+
+# R-hub's list of CRAN's releases: CRAN itself has only a page to read.
+cran_timeline <- function(name) {
+  withr::local_options(timeout = 5)
+  file <- withr::local_tempfile()
+  tryCatch(
+    {
+      utils::download.file(paste0("https://crandb.r-pkg.org/", name, "/all"), file, quiet = TRUE, mode = "wb")
+      paste(readLines(file, warn = FALSE, encoding = "UTF-8"), collapse = "")
+    },
+    error = function(e) character(), warning = function(w) character()
+  )
 }
 
 # The email addresses and the web addresses in a DESCRIPTION, in small letters.

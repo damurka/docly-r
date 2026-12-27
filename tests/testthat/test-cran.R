@@ -22,6 +22,7 @@ test_that("a package on CRAN is found, and is looked up once", {
   expect_true(is_on_cran(path))
   expect_true(is_on_cran(path))
   expect_equal(asked$times, 1)
+  local_mocked_bindings(cran_timeline = function(name) character())
   expect_equal(docly_environment("--r-package=.", path), c("current", DOCLY_ON_CRAN = "true"))
   expect_null(docly_environment("--spec=api.yaml", path))
 })
@@ -67,4 +68,31 @@ test_that("CRAN isn't asked when there is nothing to compare, or when it is turn
   expect_false(is_on_cran(path))
   expect_false(is_on_cran(withr::local_tempdir()))
   expect_equal(asked$times, 0)
+})
+
+test_that("the changelog gets the days of CRAN's releases", {
+  path <- local_package()
+  local_cran(description(URL = "https://github.com/me/mypackage"))
+  asked <- 0
+  local_mocked_bindings(cran_timeline = function(name) {
+    asked <<- asked + 1
+    '{"name":"x","timeline":{"0.0.9":"2025-12-01T09:00:00+00:00","0.1.0":"2026-01-31T10:00:00+00:00"},"other":{"1":"2"}}'
+  })
+  for (n in 1:2) expect_equal(docly_environment("--r-package=.", path)[["DOCLY_CRAN_RELEASES"]], "0.0.9=2025-12-01,0.1.0=2026-01-31")
+  expect_equal(asked, 1)
+  file.remove(file.path(path, "NEWS.md"))
+  expect_equal(docly_environment("--r-package=.", path), c("current", DOCLY_ON_CRAN = "true"))
+  expect_null(read_timeline(character()))
+  expect_null(read_timeline('{"error":"not found"}'))
+})
+
+test_that("the package's folder in its repository is known, also for a copy", {
+  root <- normalizePath(withr::local_tempdir(), winslash = "/")
+  dir.create(file.path(root, ".git"))
+  dir.create(file.path(root, "packages", "r"), recursive = TRUE)
+  expect_equal(source_folder(root), ".")
+  expect_equal(source_folder(file.path(root, "packages", "r")), "packages/r")
+  copies[["a-copy"]] <- file.path(root, "packages", "r")
+  withr::defer(rm("a-copy", envir = copies))
+  expect_equal(source_folder(copied_from("a-copy")), "packages/r")
 })

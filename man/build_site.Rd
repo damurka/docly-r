@@ -58,13 +58,17 @@ shows what they give. As in \verb{R CMD check}, code in \verb{\dontrun{}} isn't 
 code in \verb{\dontshow{}} is run but not shown. The examples in \verb{\donttest{}} are
 run. When an example fails, you get a warning, and its page shows only the
 code.
+
+R code in the text of a help page (\verb{\\Sexpr\{\}}) is run too, unless both \code{knit}
+and \code{examples} are \code{FALSE}.
 }
 
 \section{CRAN}{
 
 When your package is on CRAN, the site's About page links to it there. To find
 out, a build asks cran.r-project.org for the package of that name, and compares
-its web and email addresses with yours. Without internet, there is no link. To
+its web and email addresses with yours. The changelog then shows the day CRAN
+had each version, from crandb.r-pkg.org. Without internet, there is neither. To
 turn this off, use \code{options(docly.cran = FALSE)}.
 }
 

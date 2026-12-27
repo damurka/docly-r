@@ -266,3 +266,27 @@ test_that("a plot with alternative text has no made-up caption", {
   expect_no_match(text, "plot of chunk", fixed = TRUE)
   expect_match(text, "A caption", fixed = TRUE)
 })
+
+test_that("the R code in the text of help pages is run", {
+  skip_if_not_installed("knitr")
+  page <- function(name, ...) c(paste0("\\name{", name, "}"), paste0("\\title{", name, "}"), "\\description{", ..., "}")
+  path <- local_package(list(
+    "man/facts.Rd" = page(
+      "facts", "Six times seven is \\Sexpr{x <- 6 * 7; x}, 100\\% sure. \\Sexpr[results=hide]{y <- 1}",
+      "\\Sexpr[results=rd,stage=render]{paste0(\"\\\\\\\\emph{\", x, \"}\")}",
+      "\\Sexpr[results=verbatim]{x + y}", "\\Sexpr{\"50\\% {a}\"}", "\\Sexpr{stop(\"no\")}", "\\doi{10.1/x}"
+    ),
+    "man/badge.Rd" = page("badge", "\\Sexpr[results=rd, stage=render]{lifecycle::badge(\"stable\")}")
+  ))
+  expect_equal(pages_with_code(path), "man/facts.Rd")
+  result <- update(path)
+  expect_equal(readLines(file.path(result$copy, "man/facts.sexpr")), c(
+    "%% docly: x <- 6 * 7; x", "42",
+    "%% docly: y <- 1", "",
+    "%% docly: paste0(\"\\\\emph{\", x, \"}\")", "\\emph{42}",
+    "%% docly: x + y", "\\preformatted{[1] 43}",
+    "%% docly: \"50% {a}\"", "50\\% \\{a\\}"
+  ))
+  expect_false(file.exists(file.path(result$copy, "man/badge.sexpr")))
+  expect_false(file.exists(file.path(path, "man/facts.sexpr")))
+})

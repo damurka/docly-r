@@ -1,3 +1,13 @@
+# docly 0.1.2
+
+These need Docly 0.6.7.
+
+* The changelog shows the day each version came out on CRAN.
+* R code in the text of help pages (`\Sexpr`) runs, and the site shows what it gives.
+* Examples in `\dontrun{}` have the title "Not run", also among examples that ran.
+* Source links are right when the package is in a folder of its repository.
+* Also from Docly 0.6.7: source links, links in code, tabs, citations, and redirects from your old pkgdown addresses.
+
 # docly 0.1.1
 
 * The version in `DESCRIPTION` is beside the package's name, and the logo in `man/figures` is in the header. Both need Docly 0.6.3.

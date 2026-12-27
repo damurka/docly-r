@@ -18,6 +18,8 @@ Your Docly site is in `dist`. Your pkgdown site stays in `docs`.
 - `reference` and `articles` in `_pkgdown.yml`, which Docly reads
 - `vignettes/articles`, for articles that aren't in the package
 - Your README, NEWS, vignettes and help pages
+- Tabs with `{.tabset}`, and citations with `bibliography`
+- Links to the source files, to issues in NEWS, and from code to help pages
 - The pages for authors, citation, license, contributing and code of conduct, now under **About**
 
 ## What is different
@@ -29,6 +31,7 @@ Your Docly site is in `dist`. Your pkgdown site stays in `docs`.
 | Runs examples | Yes | Yes |
 | Look and links | `template` and `navbar` in `_pkgdown.yml` | `themePreset` and `headerLinks` in `_docly.yml` |
 | Interactive tables and maps | Yes | As a still picture |
+| A second site for the development version | Yes | No |
 | Preview reloads when you save | No | Yes |
 | Can document a web API | No | Yes |
 
@@ -69,16 +72,20 @@ Your own domain stays as it is. Once the new site is up, you can delete the `gh-
 
 **In your README and vignettes**, they go to the matching new pages by themselves.
 
-**From other websites**, they need a redirect, because the new pages have other addresses. List the old ones in `_docly.yml`:
+**From other websites**, they work too. Docly sends each old address to its new page:
+
+| Old address | New page |
+|---|---|
+| `/reference/get_data.html` | `/reference/get-data` |
+| `/articles/large-data.html` | `/articles/large-data` |
+| `/news/index.html` | `/changelog` |
+
+To send one somewhere else, or to add an address of your own, list it in `_docly.yml`:
 
 ```yaml
 redirects:
-  /reference/get_data.html: /reference/get-data
-  /articles/large-data.html: /articles/large-data
-  /news/index.html: /changelog
+  /articles/old-name.html: /articles/new-name
 ```
-
-Copy each new address from your browser. If you use groups, the group is in it, as in `/reference/get-data/read-file`.
 
 ## If you load both packages
 

@@ -1,6 +1,8 @@
 # Knits a vignette, or the examples of help pages, to Markdown beside each file:
 #   Rscript knit.R <package folder> <files, relative to it>
 # What went wrong is in a file too, with ".error" in place of the extension.
+# With --sexpr before the files, it runs the R code in the text of help pages
+# instead, and writes what that gives to a ".sexpr" file beside each.
 args <- commandArgs(trailingOnly = TRUE)
 docly_run <- list(package = normalizePath(args[[1]]), files = args[-1])
 rm(args)
@@ -80,6 +82,7 @@ docly_run$examples <- function(file) {
       when <- if (only_if) ", eval=.docly_if" else ""
       text <- paste(part, collapse = "\n")
       if (kind == "skip") {
+        out <<- c(out, "<!-- docly: not run -->", "") # Docly gives the block a title
         chunk(part, ", eval=FALSE")
       } else if (kind == "show") {
         chunk(part, when)
@@ -143,7 +146,47 @@ docly_run$help_page <- function(file) {
   docly_run$knit(file, input, paste0("examples/", docly_run$safe_name(file), "-"), new.env(parent = globalenv()))
 }
 
-if (grepl("\\.[Rr]d$", docly_run$files[[1]])) {
+# \Sexpr{}: each piece of code on a line of its own, with the Rd it gave below.
+docly_run$sexpr <- function(file) {
+  escape <- function(text) gsub("([\\%{}])", "\\\\\\1", text)
+  out <- character()
+  envir <- new.env(parent = globalenv())
+  run <- function(code, options) {
+    results <- sub("^.*results *= *\"?([a-z]+).*$", "\\1", options)
+    if (!grepl("results *=", options)) results <- "text"
+    if (results == "verbatim") {
+      printed <- utils::capture.output(for (e in parse(text = code)) {
+        value <- withVisible(eval(e, envir))
+        if (value$visible) print(value$value)
+      })
+      return(paste0("\\preformatted{", escape(paste(printed, collapse = "\n")), "}"))
+    }
+    value <- eval(parse(text = code), envir)
+    value <- if (results == "hide") "" else paste(as.character(value), collapse = "\n")
+    if (results == "rd") value else escape(value)
+  }
+  visit <- function(node) {
+    if (identical(attr(node, "Rd_tag"), "\\Sexpr")) {
+      code <- paste(unlist(node), collapse = "")
+      if (grepl("lifecycle::badge|^tools:::Rd_expr", code)) return()
+      # Docly points out the ones that aren't here.
+      result <- try(run(code, paste(attr(node, "Rd_option"), collapse = " ")), silent = TRUE)
+      if (!inherits(result, "try-error")) out <<- c(out, paste("%% docly:", gsub("\\s+", " ", code)), result)
+    } else if (is.list(node)) {
+      for (part in node) visit(part)
+    }
+  }
+  setwd(docly_run$package)
+  page <- try(suppressWarnings(tools::parse_Rd(file)), silent = TRUE)
+  if (!inherits(page, "try-error")) visit(page)
+  output <- paste0(sub("\\.\\w+$", "", file), ".sexpr")
+  writeLines(enc2utf8(out), output, useBytes = TRUE)
+  docly_run$hide_folder(output)
+}
+
+if (docly_run$files[[1]] == "--sexpr") {
+  for (docly_file in docly_run$files[-1]) docly_run$sexpr(docly_file)
+} else if (grepl("\\.[Rr]d$", docly_run$files[[1]])) {
   for (docly_file in docly_run$files) docly_run$help_page(docly_file)
 } else {
   # `params:` in the vignette's header

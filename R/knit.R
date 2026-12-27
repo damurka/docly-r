@@ -10,7 +10,8 @@
 with_knitted <- function(path, options, purpose, what) {
   package <- options$r_package
   package <- if (is.null(package)) path else absolute_path(package, path)
-  if (!is_r_package(package) || !length(unlist(to_knit(package)[what]))) return(options)
+  if (!is_r_package(package) || !length(what)) return(options)
+  if (!length(c(unlist(to_knit(package)[what]), pages_with_code(package)))) return(options)
   if (!requireNamespace("knitr", quietly = TRUE)) {
     cli::cli_alert_info("Install {.pkg knitr} to show the results of the code in your vignettes and examples.")
     return(options)
@@ -24,7 +25,14 @@ with_knitted <- function(path, options, purpose, what) {
     cli::cli_alert_warning("{.path {file}} couldn't be knitted, so its code is shown without results: {failed[[file]]}")
   }
   options$r_package <- file.path(folder, "package")
+  copies[[options$r_package]] <- package
   options
+}
+
+# The package that each copy is of.
+copies <- new.env(parent = emptyenv())
+copied_from <- function(package) {
+  if (is.null(copies[[package]])) package else copies[[package]]
 }
 
 # What the arguments of build_site() and others ask for.
@@ -61,6 +69,17 @@ examples_to_run <- function(package) {
     lines <- readLines(file.path(package, file), warn = FALSE)
     any(grepl("^\\\\examples\\s*\\{", lines, useBytes = TRUE)) &&
       !any(grepl("^\\\\keyword\\{\\s*internal\\s*\\}", lines, useBytes = TRUE))
+  }, files)
+}
+
+# Help pages with R code in their text (\Sexpr). Docly itself shows the badges of
+# 'lifecycle'.
+pages_with_code <- function(package) {
+  files <- list.files(file.path(package, "man"), "\\.[Rr]d$")
+  files <- if (length(files)) file.path("man", files) else character()
+  Filter(function(file) {
+    lines <- readLines(file.path(package, file), warn = FALSE)
+    any(grepl("\\Sexpr", lines, fixed = TRUE, useBytes = TRUE) & !grepl("lifecycle::badge", lines, fixed = TRUE, useBytes = TRUE))
   }, files)
 }
 
@@ -123,6 +142,11 @@ update_copy <- function(package, folder, skip = NULL, explain = FALSE, say = FAL
   }
   file.copy(file.path(package, changed), file.path(copy, changed), overwrite = TRUE, copy.date = TRUE)
 
+  # What the code in the text of help pages gives, in a .sexpr file beside each.
+  unlink(list.files(file.path(copy, "man"), "\\.sexpr$", full.names = TRUE))
+  pages <- pages_with_code(package)
+  if (length(pages)) run_knitr(copy, pages, "--sexpr")
+
   # Both use the package's code and data. A vignette can use the files beside it.
   shared <- setdiff(c(changed, removed), all)
   code <- any(grepl("^((R|src|data|inst)/|(DESCRIPTION|NAMESPACE)$)", shared))
@@ -149,11 +173,11 @@ update_copy <- function(package, folder, skip = NULL, explain = FALSE, say = FAL
   failed[intersect(names(failed), wanted)]
 }
 
-run_knitr <- function(package, files) {
-  unlink(file.path(package, c(as_md(files), as_error(files))))
+run_knitr <- function(package, files, how = NULL) {
+  if (is.null(how)) unlink(file.path(package, c(as_md(files), as_error(files))))
   processx::run(
     file.path(R.home("bin"), "Rscript"),
-    c("--no-init-file", system.file("knit.R", package = "docly"), package, files),
+    c("--no-init-file", system.file("knit.R", package = "docly"), package, how, files),
     env = r_environment(), error_on_status = FALSE, encoding = "UTF-8"
   )
 }

@@ -47,13 +47,31 @@ The examples of your functions run as well. [`init_site()`](https://docly-r.damu
 |---|---|
 | Ordinary code | Runs, and its result is shown |
 | `\donttest{}` | Runs, and its result is shown |
-| `\dontrun{}` | Shown, but doesn't run |
+| `\dontrun{}` | Shown with the title "Not run", but doesn't run |
 | `\dontshow{}` | Runs, but isn't shown |
 | `@examplesIf` | Runs when the condition is true, and is always shown |
 
 ## Values in your text
 
 The average car in this data goes `r round(mean(mtcars$mpg), 1)` miles on a gallon. R worked out that number.
+
+R code in the text of a help page, `\Sexpr{}`, runs as well.
+
+## Results in tabs {.tabset}
+
+Add `{.tabset}` to a heading, and the headings below it become tabs:
+
+### Mileage
+
+```{r}
+tapply(mtcars$mpg, mtcars$cyl, mean)
+```
+
+### Weight
+
+```{r}
+tapply(mtcars$wt, mtcars$cyl, mean)
+```
 
 ## What happens when you build
 
