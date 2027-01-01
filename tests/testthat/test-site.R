@@ -88,7 +88,7 @@ test_that("Docly's errors are shown", {
   path <- local_package()
   expect_error(build_site(path, preview = FALSE, wat = "x"), "unknown option --wat")
   expect_error(build_site(path, preview = FALSE, guides = "nope"), "guides folder not found")
-  expect_error(build_site(withr::local_tempdir(), preview = FALSE), "no spec given")
+  expect_error(build_site(withr::local_tempdir(), preview = FALSE), "nothing to make docs from")
 })
 
 test_that("a good package has no problems", {
