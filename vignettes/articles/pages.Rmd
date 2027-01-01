@@ -1,6 +1,6 @@
 ---
 title: "Your home page and other pages"
-description: "Replace the home page, and add pages that are not vignettes."
+description: "Replace the home page, add pages that are not vignettes, and make a PDF."
 output: rmarkdown::html_vignette
 ---
 
@@ -67,6 +67,43 @@ The About page also links to the source code and to CRAN. Docly looks up whether
 The footer of each page also names the authors and the license, and links to the citation and the code of conduct. To change that line, set `footerText` in `_docly.yml`. To remove it, use `footerText: false`.
 
 See [this package's own](https://docly-r.damurka.com/about/).
+
+## Make a PDF of the whole site
+
+Readers can print your site, or read it offline. Add this to `_docly.yml`:
+
+```yaml
+book: true
+```
+
+`build_site()` then also makes `docs.pdf`, with a cover, contents, your articles and your help pages. It needs Chrome or Edge on the computer that builds the site. GitHub's Linux computers have Chrome.
+
+Link to it from the top of your site:
+
+```yaml
+headerLinks:
+  - text: PDF
+    url: /docs.pdf
+```
+
+- **Is your site in a folder?** Put the folder first, as in `/mypackage/docs.pdf`.
+- **Keep your other links.** `headerLinks` replaces the ones Docly makes, such as GitHub, so list those too.
+
+To change the book, give it settings instead of `true`:
+
+```yaml
+book:
+  file: mypackage.pdf
+  pageSize: Letter
+  exclude:
+    - about
+```
+
+[See every setting](https://docly.damurka.com/writing/book/#change-the-book)
+
+:::note No PDF after the build?
+Docly tells you when it can't find a browser. Set the environment variable `DOCLY_CHROME` to the path of yours. You also need Docly 0.8.3 or later: run `install_docly(force = TRUE)`.
+:::
 
 ## Replace a page Docly made
 
