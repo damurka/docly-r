@@ -191,11 +191,15 @@ build_part <- function(path, part, none, options, knit = NULL) {
   built <- run_build(path, options)
   if (length(knit)) built$notes <- without_knit_note(built$notes)
 
-  page <- find_page(options$out, part)
+  # The site of a version in development is in a folder of its own.
+  site <- if (is.na(built$out)) options$out else built$out
+  if (identical(basename(site), "dev") && !file.exists(file.path(options$out, "index.html"))) out <- file.path(out, "dev")
+
+  page <- find_page(site, part)
   if (is.null(page)) abort(none)
   # The part's own files, then what every page needs.
   own <- if (nzchar(part)) c(page, paste0(page, ".md")) else c("index.html", "index.md")
-  copy_into(options$out, out, c(own, "_assets", "specs", "search.json", "man", "vignettes"))
+  copy_into(site, out, c(own, "_assets", "specs", "search.json", "man", "vignettes"))
   report(built)
 
   pages <- if (nzchar(part)) length(html_pages(file.path(options$out, page))) else 1L

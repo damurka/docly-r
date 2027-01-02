@@ -107,6 +107,29 @@ lastUpdated: true
 
 Each help page and vignette then ends with "Last updated" and a date. Search engines get the same dates from `sitemap.xml`, which needs `siteUrl` in `_docly.yml`.
 
+## A site for the version in development
+
+Keep the released version at `/`, and your work in progress at `/dev/`. Add this to `_docly.yml`:
+
+```yaml
+development: auto
+```
+
+A version such as `1.2.0.9000` then goes to `/dev/`, with a note on each page. A released one, such as `1.2.0`, goes to `/`.
+
+Both must stay when you publish one of them, so the site has to be in a branch. In **Settings → Pages**, set **Source** to **Deploy from a branch**, and choose `gh-pages`. Then replace the last three steps of the workflow with:
+
+```yaml
+      - uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages
+          folder: _site
+          clean: ${{ hashFiles('_site/index.html') != '' }}
+          clean-exclude: dev
+```
+
+It also needs `contents: write` under `permissions`. This needs Docly 0.9.0.
+
 ## With your own domain
 
 Leave out `base`, and name the domain in `_docly.yml`:
