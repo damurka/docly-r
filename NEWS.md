@@ -1,3 +1,11 @@
+# docly 0.1.4
+
+These need Docly 0.9.0. To get it, run `install_docly(force = TRUE)`.
+
+* `development: auto` in `_docly.yml` puts the site of a version in development in `/dev/`, beside the released one.
+* Also from Docly 0.9.0: a blog, videos, versions of your guides, pages in Arabic, and search that forgives typing mistakes.
+* A guide to the PDF book.
+
 # docly 0.1.3
 
 * `lastUpdated: true` in `_docly.yml` shows when each help page, vignette and other page last changed, from Git. This needs Docly 0.6.8.

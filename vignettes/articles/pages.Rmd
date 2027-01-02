@@ -105,6 +105,26 @@ book:
 Docly tells you when it can't find a browser. Set the environment variable `DOCLY_CHROME` to the path of yours. You also need Docly 0.8.3 or later: run `install_docly(force = TRUE)`.
 :::
 
+## Add a blog or a video
+
+These need Docly 0.9.0:
+
+| To add | Do this |
+|---|---|
+| [A blog](https://docly.damurka.com/writing/blog/), with an RSS feed | Make `docly/guides/blog/index.md` with `layout: blog` at the top, and a file for each post |
+| [A video](https://docly.damurka.com/writing/markdown/#videos) | Write `:::video`, its address and `:::` on three lines |
+| [Guides for older versions](https://docly.damurka.com/writing/versions/) | Put them in folders, and name those in `guideVersions` |
+
+## Let AI tools search your site
+
+Your readers can add your site to their coding assistant. You change nothing. In Claude Code, for example:
+
+```bash
+claude mcp add mypackage -- npx -y @damurka/docly mcp https://mypackage.example.com
+```
+
+They need Node.js. [See other tools](https://docly.damurka.com/configure/mcp/#docs-on-a-web-host).
+
 ## Replace a page Docly made
 
 Give your file the same path. `docly/guides/reference/index.md` replaces the first page of the reference, and `docly/guides/about/authors.md` the authors.

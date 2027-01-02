@@ -168,3 +168,26 @@ test_that("a preview that can't start is explained", {
   skip_if_not(docly_is_installed())
   expect_error(preview_site(local_package(), guides = "nope"), "guides folder not found")
 })
+
+test_that("a version in development has its own place", {
+  skip_if_no_yml()
+  skip_if(package_version(binary_version(find_docly()), strict = FALSE) < "0.9.0", "Docly is older than 0.9.0")
+  path <- local_package(list(
+    "DESCRIPTION" = c("Package: mypackage", "Title: An Example", "Version: 0.1.0.9000"),
+    "_docly.yml" = "development: auto"
+  ))
+  out <- suppressMessages(build_site(path, preview = FALSE))
+  expect_equal(basename(out), "dev")
+  page <- paste(readLines(file.path(out, "reference", "add", "index.html"), warn = FALSE), collapse = "\n")
+  expect_match(page, "version in development")
+  expect_match(page, "noindex")
+  expect_match(page, 'href="/dev/reference/"', fixed = TRUE)
+  expect_false(file.exists(file.path(path, "dist", "index.html")))
+
+  unlink(file.path(path, "dist"), recursive = TRUE)
+  suppressMessages(build_news(path))
+  expect_true(file.exists(file.path(path, "dist", "dev", "changelog", "index.html")))
+
+  writeLines(c("Package: mypackage", "Title: An Example", "Version: 0.1.0"), file.path(path, "DESCRIPTION"))
+  expect_equal(basename(suppressMessages(build_site(path, preview = FALSE))), "dist")
+})
